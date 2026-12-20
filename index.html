@@ -1,0 +1,2081 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>D365 Modules Mindmap — خريطة وحدات Dynamics 365</title>
+<meta name="description" content="خريطة تفاعلية ثنائية اللغة لوحدات Microsoft Dynamics 365 Finance & Operations وعلاقتها بشجرة الحسابات — A bilingual interactive map of Dynamics 365 Finance & Operations modules and how the Chart of Accounts connects them. By Shady Amer.">
+<!-- Single self-contained file: no external fonts, images, or scripts, so it
+     works fully offline and wherever it is opened (e.g. downloaded from Google Drive).
+     Open with #ar for Arabic or #en for English. The language toggle also
+     works without JavaScript (CSS-only static English copy), so both languages
+     are readable even in restricted previews such as Google Drive; the
+     interactive map, flows and filters need a real browser. -->
+<style>
+  :root{
+    --bg:#eef2f8; --surface:#ffffff; --surface2:#f6f8fc; --ink:#13233d; --muted:#5a6b84;
+    --line:#d8e1ee; --navy:#0e2a52; --navy2:#123a6e;
+    --fin:#2563eb; --supply:#0d9488; --rev:#9333ea; --people:#ea580c; --control:#b45309;
+    --fin-bg:#e3ecfd; --supply-bg:#d9f2ee; --rev-bg:#f1e4fd; --people-bg:#ffe8d9; --control-bg:#fdeed3;
+    --gold:#f5b921; --shadow:0 10px 30px rgba(14,42,82,.10); --shadow-lg:0 22px 50px rgba(14,42,82,.16);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1220; --surface:#121e33; --surface2:#16253f; --ink:#e8eff9; --muted:#9db0ca;
+      --line:#26395a; --navy:#0b1c38; --navy2:#14315e;
+      --fin:#6ea8ff; --supply:#2dd4bf; --rev:#c084fc; --people:#fb923c; --control:#fbbf24;
+      --fin-bg:#1b2f57; --supply-bg:#0f3532; --rev-bg:#2e1d4d; --people-bg:#3d2413; --control-bg:#3a2c10;
+      --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 22px 50px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 480px at 85% -120px, rgba(37,99,235,.14), transparent 60%),
+      radial-gradient(760px 420px at 8% 240px, rgba(13,148,136,.12), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,"Noto Sans Arabic","Helvetica Neue",Arial,sans-serif;
+    line-height:1.75;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1220px;margin:0 auto;padding:0 18px 64px}
+  button{font-family:inherit;cursor:pointer;min-height:2.25rem}
+  .en{font-family:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;direction:ltr;unicode-bidi:isolate;letter-spacing:.01em}
+
+  /* ---------- Header ---------- */
+  header.hero{padding:40px 0 8px;text-align:center}
+  .kicker{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:5px 16px;font-size:.86rem;font-weight:600;color:var(--muted);box-shadow:var(--shadow)}
+  .kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+  h1{font-size:clamp(1.9rem,5.2vw,3.2rem);line-height:1.3;margin:18px 0 6px;font-weight:700;color:var(--ink)}
+  h1 .hl{color:var(--fin)}
+  .sub{max-width:780px;margin:0 auto;color:var(--muted);font-size:clamp(1rem,2.4vw,1.14rem)}
+  .sub b{color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 4px}
+  .legend span{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:4px 14px;font-size:.88rem;font-weight:600}
+  .legend i{width:11px;height:11px;border-radius:3.5px;display:inline-block}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:26px 0 14px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px}
+  .filters button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:7px 18px;font-size:.95rem;font-weight:600;transition:all .18s}
+  .filters button:hover{border-color:var(--fin);color:var(--ink)}
+  .filters button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .hint{color:var(--muted);font-size:.9rem}
+
+  /* ---------- Mindmap board ---------- */
+  .board{position:relative;background:
+      radial-gradient(circle at 50% 50%, rgba(245,185,33,.10), transparent 34%),
+      linear-gradient(var(--surface2),var(--surface2));
+    border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .board::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(var(--line) 1.4px, transparent 1.4px);background-size:26px 26px;opacity:.55}
+  #wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .node{position:absolute;transform:translate(-50%,-50%);width:196px;text-align:right;
+    background:var(--surface);border:1.5px solid var(--line);border-top:5px solid var(--c,var(--fin));
+    border-radius:16px;padding:12px 14px 11px;box-shadow:var(--shadow);color:var(--ink);
+    transition:transform .18s, box-shadow .18s, opacity .25s, border-color .18s;z-index:2}
+  .node:hover{transform:translate(-50%,-54%);box-shadow:var(--shadow-lg)}
+  .node.active{border-color:var(--c);box-shadow:0 0 0 3px var(--c-bg), var(--shadow-lg)}
+  .node.dim{opacity:.22;pointer-events:none}
+  .node .row{display:flex;align-items:center;gap:9px}
+  .badge{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:var(--c-bg);color:var(--c);
+    display:grid;place-items:center;font-family:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;font-weight:600;font-size:.8rem;direction:ltr}
+  .node h3{margin:0;font-size:1.02rem;line-height:1.45;font-weight:700}
+  .node .en-name{display:block;font-size:.84rem;color:var(--muted);font-weight:500}
+  .tag{display:inline-block;margin-top:8px;font-size:.74rem;font-weight:700;border-radius:999px;padding:1px 10px}
+  .tag.direct{background:var(--c);color:#fff}
+  .tag.feeds{background:transparent;border:1.5px dashed var(--c);color:var(--c)}
+  .tag.control{background:var(--c-bg);color:var(--c)}
+  .node[data-cat="fin"]{--c:var(--fin);--c-bg:var(--fin-bg)}
+  .node[data-cat="supply"]{--c:var(--supply);--c-bg:var(--supply-bg)}
+  .node[data-cat="rev"]{--c:var(--rev);--c-bg:var(--rev-bg)}
+  .node[data-cat="people"]{--c:var(--people);--c-bg:var(--people-bg)}
+  .node[data-cat="control"]{--c:var(--control);--c-bg:var(--control-bg)}
+
+  .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:308px;z-index:3;
+    background:linear-gradient(150deg,var(--navy2),var(--navy) 70%);color:#fff;border:none;
+    border-radius:24px;padding:22px 22px 18px;text-align:center;box-shadow:0 24px 54px rgba(10,30,64,.42);
+    transition:box-shadow .2s}
+  .center::after{content:"";position:absolute;inset:-9px;border:2px dashed rgba(245,185,33,.55);border-radius:31px;pointer-events:none}
+  .center.active{box-shadow:0 0 0 4px rgba(245,185,33,.5),0 24px 54px rgba(10,30,64,.42)}
+  .center .tree{font-size:2rem;line-height:1}
+  .center h2{margin:6px 0 0;font-size:1.42rem;line-height:1.4}
+  .center .en-sub{color:#bcd2f2;font-size:.8rem}
+  .center p{margin:9px 0 12px;color:#dbe7fa;font-size:.92rem;line-height:1.7}
+  .equation{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:.82rem;font-weight:700}
+  .equation b{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:2px 10px}
+  .equation .op{color:var(--gold);font-size:1rem}
+
+  @media (min-width:961px){ .board{height:910px} }
+  @media (max-width:960px){
+    .board{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+    #wires{display:none}
+    .center{position:static;transform:none;grid-column:1/-1;width:auto}
+    .node{position:static;transform:none;width:auto}
+    .node:hover{transform:none}
+  }
+  @media (max-width:520px){
+    .board{grid-template-columns:1fr}
+    .node{padding:12px 16px}
+  }
+
+  /* ---------- Detail panel ---------- */
+  .panel{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px 26px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:26px}
+  .panel h3{margin:0 0 2px;font-size:1.3rem}
+  .panel .en-name{color:var(--muted);font-size:1rem}
+  .panel p{margin:8px 0 0;color:var(--muted)}
+  .panel h4{margin:0 0 10px;font-size:.95rem;color:var(--ink)}
+  .panel h4::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2.5px;background:var(--gold);margin-inline-end:8px}
+  .posting{display:grid;gap:8px}
+  .posting div{border-radius:12px;padding:9px 14px;font-size:.94rem;font-weight:600;line-height:1.6}
+  .posting .dr{background:var(--supply-bg);color:var(--ink)}
+  .posting .cr{background:var(--people-bg);color:var(--ink)}
+  .posting small{display:block;font-weight:700;font-size:.76rem;letter-spacing:.02em}
+  .posting .dr small{color:var(--supply)} .posting .cr small{color:var(--people)}
+  .rel{display:flex;flex-wrap:wrap;gap:8px}
+  .rel button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;
+    padding:5px 15px;font-size:.9rem;font-weight:600;transition:all .15s}
+  .rel button:hover{border-color:var(--gold);background:var(--control-bg)}
+  @media (max-width:900px){ .panel{grid-template-columns:1fr;gap:18px;padding:20px} }
+
+  /* ---------- Sections ---------- */
+  section{margin-top:56px}
+  .sec-head{text-align:center;max-width:760px;margin:0 auto 26px}
+  .sec-head h2{font-size:clamp(1.45rem,3.6vw,2rem);margin:0 0 6px}
+  .sec-head p{color:var(--muted);margin:0}
+
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch}
+  .step{position:relative;background:var(--surface);border:1px solid var(--line);padding:20px 18px;text-align:center}
+  .step:first-child{border-radius:0 var(--radius) var(--radius) 0}
+  .step:last-child{border-radius:var(--radius) 0 0 var(--radius)}
+  .step:not(:last-child)::after{content:"◀";position:absolute;left:-11px;top:50%;transform:translateY(-50%);
+    width:22px;height:22px;border-radius:50%;background:var(--gold);color:#3a2a00;font-size:.62rem;
+    display:grid;place-items:center;z-index:2;font-weight:700}
+  .step .num{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;background:var(--navy);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-family:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace}
+  .step h3{margin:0 0 4px;font-size:1rem}
+  .step p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.65}
+  @media (max-width:900px){
+    .steps{grid-template-columns:1fr;gap:12px}
+    .step{border-radius:var(--radius)!important;text-align:right;display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:start}
+    .step .num{margin:2px 0 0}
+    .step::after{display:none}
+  }
+  .dims{margin-top:16px;background:var(--surface);border:1px dashed var(--control);border-radius:var(--radius);
+    padding:16px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .dims b{margin-inline-end:4px}
+  .dims span{background:var(--control-bg);color:var(--ink);border-radius:999px;padding:2px 14px;font-size:.9rem;font-weight:600}
+  .dims p{width:100%;margin:2px 0 0;color:var(--muted);font-size:.92rem}
+
+  .flows{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .flow{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:var(--radius);
+    padding:20px 22px;box-shadow:var(--shadow)}
+  .flow h3{margin:0;font-size:1.12rem}
+  .flow .en-name{color:var(--muted);font-size:.8rem}
+  .flow ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:f}
+  .flow li{position:relative;padding:0 30px 14px 0;color:var(--muted);font-size:.93rem;line-height:1.65}
+  .flow li::before{counter-increment:f;content:counter(f);position:absolute;right:0;top:2px;width:21px;height:21px;
+    border-radius:50%;background:var(--c-bg);color:var(--c);font-size:.78rem;font-weight:700;display:grid;place-items:center;
+    font-family:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace}
+  .flow li:not(:last-child)::after{content:"";position:absolute;right:10px;top:27px;bottom:0;width:2px;background:var(--line)}
+  .flow li b{color:var(--ink)}
+  .flow .acct{margin-top:4px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;
+    padding:8px 13px;font-size:.86rem;font-weight:600;line-height:1.7}
+  @media (max-width:900px){ .flows{grid-template-columns:1fr} }
+
+  .table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.96rem}
+  th{background:var(--navy);color:#fff;text-align:right;padding:13px 18px;font-weight:700}
+  td{padding:12px 18px;border-top:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:var(--surface2)}
+  td .mod{color:var(--muted);font-size:.86rem}
+  .pill{display:inline-block;border-radius:999px;padding:0 11px;font-size:.8rem;font-weight:700;margin-inline-end:6px}
+  .pill.dr{background:var(--supply-bg);color:var(--supply)}
+  .pill.cr{background:var(--people-bg);color:var(--people)}
+  @media (max-width:680px){
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr{border-top:1px solid var(--line);padding:10px 4px}
+    tr:first-child{border-top:none}
+    td{border-top:none;padding:4px 16px}
+    tr:nth-child(even) td{background:transparent}
+    td::before{content:attr(data-l);display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+  }
+
+  .eco{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .eco div{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .eco h3{margin:0 0 3px;font-size:1rem}
+  .eco .en-name{color:var(--muted);font-size:.76rem}
+  .eco p{margin:6px 0 0;color:var(--muted);font-size:.89rem;line-height:1.65}
+  @media (max-width:900px){ .eco{grid-template-columns:1fr 1fr} }
+  @media (max-width:520px){ .eco{grid-template-columns:1fr} }
+
+  .note{margin-top:44px;background:var(--navy);color:#dbe7fa;border-radius:var(--radius);padding:22px 26px;
+    display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .note .big{font-size:2.1rem;line-height:1}
+  .note p{margin:0;line-height:1.8}
+  .note b{color:#fff}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.86rem}
+
+  /* ---------- Brand + ERP intro ---------- */
+  .brand-chip{display:inline-flex;align-items:center;gap:8px;margin-inline-start:8px;background:var(--navy);color:#fff;
+    border-radius:999px;padding:5px 16px;font-size:.86rem;font-weight:700;box-shadow:var(--shadow)}
+  .brand-chip .en{color:var(--gold);font-size:.86rem}
+  .erp-intro{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px 26px;display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start;text-align:right}
+  .erp-intro h2{margin:0 0 6px;font-size:1.3rem}
+  .erp-intro p{margin:0;color:var(--muted)}
+  .erp-intro p b{color:var(--ink)}
+  .erp-intro h3{margin:0 0 10px;font-size:.98rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:.9rem;font-weight:600}
+  @media (max-width:820px){ .erp-intro{grid-template-columns:1fr} }
+
+  /* ---------- Flow walkthrough ---------- */
+  .flowbar{position:sticky;top:10px;z-index:20;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:16px 20px;margin:6px 0 16px}
+  .flowbar .fb-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .flowbar h2{margin:0;font-size:1.08rem}
+  .flow-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .flow-tabs button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;
+    padding:7px 16px;font-size:.93rem;font-weight:700;transition:all .15s}
+  .flow-tabs button:hover{border-color:var(--gold)}
+  .flow-tabs button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+  .flow-step{margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .flow-step[hidden]{display:none}
+  .fs-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .fs-title{font-weight:700;font-size:1.05rem}
+  .fs-count{color:var(--muted);font-size:.88rem;font-weight:700}
+  .fs-bar{height:7px;background:var(--line);border-radius:99px;margin:10px 0;overflow:hidden}
+  .fs-bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+  .flow-step p{margin:4px 0;color:var(--muted)}
+  .fs-journal{margin-top:8px;font-weight:700;color:var(--ink);font-size:.95rem}
+  .fs-mods{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .fs-mods button{border:1.5px solid var(--gold);background:var(--control-bg);color:var(--ink);border-radius:999px;
+    padding:4px 14px;font-size:.88rem;font-weight:700}
+  .fs-nav{display:flex;gap:8px;margin-top:14px}
+  .fs-nav button{flex:1 1 0;border:1.5px solid var(--navy);background:var(--navy);color:#fff;border-radius:14px;
+    padding:8px 10px;font-size:.93rem;font-weight:700;line-height:1.5}
+  .fs-nav button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .fs-nav button:disabled{opacity:.35;cursor:not-allowed}
+  .node.flow-hl,.center.flow-hl{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,185,33,.55),var(--shadow-lg);z-index:5}
+  .node.flow-dim,.center.flow-dim{opacity:.35}
+
+  /* ---------- Panel extra: setup path + journal table ---------- */
+  .panel-extra{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:18px;display:grid;
+    grid-template-columns:1fr 1.6fr;gap:26px}
+  .panel-extra h4{margin:0 0 10px;font-size:.95rem}
+  .panel-extra h4::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2.5px;background:var(--gold);margin-inline-end:8px}
+  .setup-path{background:var(--navy);color:#dbe7fa;border-radius:12px;padding:12px 16px;font-size:.92rem;line-height:1.9}
+  .setup-path .en{color:var(--gold);font-size:.92rem}
+  .setup-note{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+  table.jtable{font-size:.9rem;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.jtable th{padding:9px 14px;font-size:.88rem}
+  table.jtable td{padding:8px 14px}
+  @media (max-width:900px){ .panel-extra{grid-template-columns:1fr;gap:16px} }
+
+  /* ---------- Chair story ---------- */
+  .chair{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .chair .c-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 20px;box-shadow:var(--shadow);position:relative}
+  .c-step .c-num{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#3a2a00;font-weight:700;
+    display:grid;place-items:center;font-family:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;margin-bottom:8px}
+  .c-step h3{margin:0 0 4px;font-size:1.02rem}
+  .c-step .c-mod{color:var(--muted);font-size:.85rem;font-weight:600}
+  .c-step p{margin:6px 0 10px;color:var(--muted);font-size:.92rem;line-height:1.65}
+  .c-journal{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:8px 13px;
+    font-size:.9rem;font-weight:600;line-height:1.9}
+  .c-amt{position:absolute;top:16px;inset-inline-end:18px;background:var(--navy);color:#fff;border-radius:999px;
+    padding:2px 14px;font-weight:700;font-size:.9rem}
+  .chair-result{margin-top:16px;background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;
+    border-radius:var(--radius);padding:20px 26px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .chair-result .eq{font-size:1.15rem;font-weight:700;line-height:1.9}
+  .chair-result .eq b{color:var(--gold)}
+  .chair-result p{margin:0;color:#c9dbf5;font-size:.9rem;max-width:520px}
+  @media (max-width:900px){ .chair{grid-template-columns:1fr} }
+
+  /* ---------- Non-posting modules + glossary ---------- */
+  .nopost{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .nopost>div{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);padding:16px 18px}
+  .nopost>div.warn{border:1.5px solid var(--control);background:var(--control-bg)}
+  .nopost h3{margin:0 0 2px;font-size:1rem}
+  .nopost .en-name{color:var(--muted);font-size:.82rem}
+  .nopost p{margin:7px 0 0;color:var(--muted);font-size:.9rem;line-height:1.7}
+  .nopost .warn p{color:var(--ink)}
+  @media (max-width:900px){ .nopost{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .nopost{grid-template-columns:1fr} }
+  .gloss{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .gloss>div{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--gold);
+    border-radius:var(--radius);padding:16px 18px}
+  .gloss h3{margin:0;font-size:1rem}
+  .gloss .en-term{display:block;color:var(--fin);font-weight:700;font-size:.95rem;margin-bottom:5px}
+  .gloss p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.7}
+  @media (max-width:900px){ .gloss{grid-template-columns:1fr 1fr} }
+  @media (max-width:520px){ .gloss{grid-template-columns:1fr} }
+
+  /* ---------- Language toggle + LTR ---------- */
+  .langbar{display:flex;justify-content:center;padding:20px 0 0}
+  .langbar .seg{display:inline-flex;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
+    padding:4px;box-shadow:var(--shadow);gap:4px}
+  .langbar button{border:none;background:transparent;color:var(--muted);border-radius:999px;
+    padding:7px 26px;font-size:1rem;font-weight:700;transition:all .18s;line-height:1.5}
+  .langbar button:hover{color:var(--ink)}
+  .langbar button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .langbar button .sep{color:var(--gold)}
+  html[lang="en"] body{font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.65}
+  html[lang="en"] .node .en-name, html[lang="en"] .eco .en-name, html[lang="en"] .nopost .en-name,
+  html[lang="en"] .center .en-sub, html[lang="en"] .panel .en-name, html[lang="en"] .brand-chip .en,
+  html[lang="en"] .dims b .en, html[lang="en"] .gloss h3{display:none}
+  html[lang="en"] .gloss .en-term{font-size:1.08rem;margin-bottom:7px}
+  html[dir="ltr"] .node{text-align:left}
+  html[dir="ltr"] .erp-intro{text-align:left}
+  html[dir="ltr"] th{text-align:left}
+  html[dir="ltr"] .step:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+  html[dir="ltr"] .step:last-child{border-radius:0 var(--radius) var(--radius) 0}
+  html[dir="ltr"] .step:not(:last-child)::after{content:"\25B6";left:auto;right:-11px}
+  html[dir="ltr"] .flow li{padding:0 0 14px 30px}
+  html[dir="ltr"] .flow li::before{right:auto;left:0}
+  html[dir="ltr"] .flow li:not(:last-child)::after{right:auto;left:10px}
+  @media (max-width:900px){ html[dir="ltr"] .step{text-align:left} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} html{scroll-behavior:auto} }
+  @media print{ .controls,.hint{display:none} .board{box-shadow:none} }
+
+  /* ---------- CSS-only language toggle (works without JavaScript,
+       e.g. in Google Drive preview). With JS, the Arabic container is
+       translated in place instead and the static English copy stays hidden. ---------- */
+  .lang-radio{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+  .langbar label{border:none;background:transparent;color:var(--muted);border-radius:999px;
+    padding:7px 26px;font-size:1rem;font-weight:700;transition:all .18s;line-height:1.5;
+    min-height:2.25rem;display:inline-flex;align-items:center;cursor:pointer}
+  .langbar label:hover{color:var(--ink)}
+  #lang-ar:checked ~ .wrap .langbar label[data-lang="ar"],
+  #lang-en:checked ~ .wrap .langbar label[data-lang="en"]{background:var(--navy);color:#fff}
+  #lang-ar:focus-visible ~ .wrap .langbar label[data-lang="ar"],
+  #lang-en:focus-visible ~ .wrap .langbar label[data-lang="en"]{outline:3px solid var(--gold);outline-offset:2px}
+  .lang-en-content{display:none}
+  #lang-en:checked ~ .wrap .lang-en-content{display:block}
+  #lang-en:checked ~ .wrap .lang-ar-content{display:none}
+  html.js .lang-en-content{display:none!important}
+  html.js .lang-ar-content{display:block!important}
+  .wires-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  @media (max-width:960px){ .wires-svg{display:none} }
+  .lang-en-content{font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.65}
+  .lang-en-content .node .en-name,.lang-en-content .eco .en-name,.lang-en-content .nopost .en-name,
+  .lang-en-content .center .en-sub,.lang-en-content .panel .en-name,.lang-en-content .brand-chip .en,
+  .lang-en-content .dims b .en,.lang-en-content .gloss h3{display:none}
+  .lang-en-content .gloss .en-term{font-size:1.08rem;margin-bottom:7px}
+  .lang-en-content .node{text-align:left}
+  .lang-en-content .erp-intro{text-align:left}
+  .lang-en-content th{text-align:left}
+  .lang-en-content .step:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+  .lang-en-content .step:last-child{border-radius:0 var(--radius) var(--radius) 0}
+  .lang-en-content .step:not(:last-child)::after{content:"\25B6";left:auto;right:-11px}
+  .lang-en-content .flow li{padding:0 0 14px 30px}
+  .lang-en-content .flow li::before{right:auto;left:0}
+  .lang-en-content .flow li:not(:last-child)::after{right:auto;left:10px}
+  @media (max-width:900px){ .lang-en-content .step{text-align:left} }
+</style>
+</head>
+<body>
+<input class="lang-radio" type="radio" name="d365-lang" id="lang-ar" value="ar" checked aria-label="العربية">
+<input class="lang-radio" type="radio" name="d365-lang" id="lang-en" value="en" aria-label="English">
+<div class="wrap">
+  <div class="langbar" role="group" aria-label="Language / اللغة"><span class="seg"><label for="lang-ar" data-lang="ar">العربية</label><label for="lang-en" data-lang="en">English</label></span></div>
+  <div class="lang-ar-content">
+
+  <header class="hero">
+    <span class="kicker"><span class="dot"></span> Microsoft Dynamics 365 · Finance &amp; Operations</span>
+    <span class="brand-chip">إعداد: شادي عامر <span class="en">Shady Amer</span></span>
+    <h1>خريطة وحدات <span class="hl">D365</span>… وازاي شجرة الحسابات بتربطها كلها</h1>
+    <p class="sub">كل وحدة بتشتغل في عالمها: مشتريات، مخزون، مبيعات، مشاريع. لكن لحظة ما الحركة يبقى ليها <b>تأثير مالي</b>،
+      كل الطرق بتؤدي لمكان واحد: <b>شجرة الحسابات (Chart of Accounts)</b> ودفتر الأستاذ العام (General Ledger).
+      دوس على أي وحدة عشان تشوف دورها وقيدها المحاسبي وعلاقتها بباقي الوحدات.</p>
+    <div class="legend">
+      <span><i style="background:var(--fin)"></i>المالية الأساسية</span>
+      <span><i style="background:var(--supply)"></i>سلسلة الإمداد والتشغيل</span>
+      <span><i style="background:var(--rev)"></i>الإيرادات والمشاريع</span>
+      <span><i style="background:var(--people)"></i>الأفراد والخدمات</span>
+      <span><i style="background:var(--control)"></i>الرقابة والتخطيط</span>
+    </div>
+  </header>
+
+  <!-- ============ WHAT IS ERP ============ -->
+  <div class="erp-intro">
+    <div>
+      <h2>أولًا: يعني إيه ERP أصلًا؟</h2>
+      <p>تخيّل الشركة مدينة، وكل قسم فيها حيّ بيشتغل بطريقته: المشتريات تشتري، المخازن تستلم، المصنع ينتج،
+        المبيعات تبيع، والموارد البشرية تدفع رواتب. الـ <b>ERP برنامج إداري شامل</b> يدير الشركة كلها كنظام واحد،
+        فكل عملية تحصل في أي قسم تنعكس فورًا على باقي الأقسام. <b>الجزء المحاسبي فيه مهم جدًا</b> لأنه بيربط كل
+        عملية بأثرها المالي في شجرة الحسابات — لكنه <b>ليس الجزء الوحيد</b>، وده موضوع الخريطة اللي تحت.</p>
+    </div>
+    <div>
+      <h3>وفيه كمان جوانب إدارية وتشغيلية غير مالية:</h3>
+      <div class="chips">
+        <span>الموافقات وسير العمل Workflow</span><span>إدارة الجودة</span><span>صيانة الأصول</span>
+        <span>تخطيط الإنتاج والاحتياجات</span><span>الحضور وتقييم الموظفين</span><span>إدارة المستندات</span>
+        <span>إدارة المستودعات والشحن</span><span>خدمة العملاء</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="filters" role="group" aria-label="تصفية حسب التأثير المالي">
+      <button data-filter="all" aria-pressed="true">كل الوحدات</button>
+      <button data-filter="direct" aria-pressed="false">تأثير مالي مباشر</button>
+      <button data-filter="feeds" aria-pressed="false">يغذّي المالية</button>
+      <button data-filter="control" aria-pressed="false">رقابة وتخطيط</button>
+    </div>
+    <span class="hint">الخطوط الذهبية = علاقات الوحدة المختارة بباقي الوحدات</span>
+  </div>
+
+
+  <!-- ============ FLOW WALKTHROUGH ============ -->
+  <div class="flowbar" id="flowbar">
+    <div class="fb-head">
+      <h2>امشِ دورة شغل كاملة على الخريطة، خطوة خطوة</h2>
+      <span class="hint">اختار دورة، وهنبرز الموديولات المشاركة ومسارها الذهبي على الخريطة تحت</span>
+    </div>
+    <div class="flow-tabs" id="flow-tabs" role="group" aria-label="اختيار دورة الشغل"><button type="button" data-flow="p2p" aria-pressed="false">من الشراء للدفع P2P</button><button type="button" data-flow="o2c" aria-pressed="false">من البيع للتحصيل O2C</button><button type="button" data-flow="pos" aria-pressed="false">من الكاشير للبنك</button><button type="button" data-flow="mfgf" aria-pressed="false">من الخامة للمنتج</button><button type="button" data-flow="r2r" aria-pressed="false">من القيد للتقرير</button></div>
+    <div class="flow-step" id="flow-step" hidden>
+      <div class="fs-top">
+        <span class="fs-title" id="fs-title"></span>
+        <span class="fs-count" id="fs-count"></span>
+      </div>
+      <div class="fs-bar"><i id="fs-bar-fill" style="width:0%"></i></div>
+      <p id="fs-desc"></p>
+      <div class="fs-journal" id="fs-journal"></div>
+      <div class="fs-mods" id="fs-mods"></div>
+      <div class="fs-nav">
+        <button type="button" id="fs-prev" class="ghost">◀ الخطوة السابقة</button>
+        <button type="button" id="fs-next">الخطوة التالية ▶</button>
+        <button type="button" id="fs-close" class="ghost">إنهاء الدورة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MINDMAP ============ -->
+  <div class="board" id="board">
+    <svg id="wires" aria-hidden="true"></svg>
+
+    <button class="center active" id="node-coa" data-id="coa">
+      <svg class="tree" width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="margin:0 auto;display:block">
+        <circle cx="24" cy="8" r="5" fill="#f5b921"/>
+        <path d="M24 13v9M24 22H10v6M24 22h14v6M24 22v6" stroke="#f5b921" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="10" cy="34" r="5" fill="#fff"/><circle cx="24" cy="34" r="5" fill="#fff"/><circle cx="38" cy="34" r="5" fill="#fff"/>
+      </svg>
+      <h2>شجرة الحسابات + دفتر الأستاذ</h2>
+      <div class="en-sub en">Chart of Accounts · General Ledger</div>
+      <p>القلب المالي للنظام: كل قيد من أي وحدة لازم يعدّي من هنا قبل ما يظهر في ميزان المراجعة والقوائم المالية.</p>
+      <div class="equation"><b>حساب رئيسي</b><span class="op">+</span><b>أبعاد مالية</b><span class="op">=</span><b>قيد محاسبي</b></div>
+    </button>
+
+    <button class="node" data-id="budget" data-cat="control" data-impact="control" style="left:50%;top:8.5%">
+      <span class="row"><span class="badge">BC</span><span><h3>الموازنات والتكاليف</h3><span class="en-name en">Budgeting · Cost Accounting</span></span></span>
+      <span class="tag control">رقابة قبل الصرف</span>
+    </button>
+
+    <button class="node" data-id="tax" data-cat="fin" data-impact="direct" style="left:66%;top:12%">
+      <span class="row"><span class="badge">TAX</span><span><h3>الضرائب</h3><span class="en-name en">Tax</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="ar" data-cat="fin" data-impact="direct" style="left:82%;top:23%">
+      <span class="row"><span class="badge">AR</span><span><h3>حسابات العملاء</h3><span class="en-name en">Accounts Receivable</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="fa" data-cat="fin" data-impact="direct" style="left:89%;top:40%">
+      <span class="row"><span class="badge">FA</span><span><h3>الأصول الثابتة</h3><span class="en-name en">Fixed Assets</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="commerce" data-cat="rev" data-impact="direct" style="left:88%;top:60%">
+      <span class="row"><span class="badge">COM</span><span><h3>التجارة ونقاط البيع</h3><span class="en-name en">Commerce / Retail</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="projects" data-cat="rev" data-impact="direct" style="left:79%;top:78%">
+      <span class="row"><span class="badge">PRJ</span><span><h3>إدارة المشاريع ومحاسبتها</h3><span class="en-name en">Project Mgmt &amp; Accounting</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="sales" data-cat="rev" data-impact="feeds" style="left:63%;top:89%">
+      <span class="row"><span class="badge">SO</span><span><h3>المبيعات وأوامر البيع</h3><span class="en-name en">Sales &amp; Marketing</span></span></span>
+      <span class="tag feeds">يغذّي العملاء والمخزون</span>
+    </button>
+
+    <button class="node" data-id="hr" data-cat="people" data-impact="feeds" style="left:45%;top:92%">
+      <span class="row"><span class="badge">HR</span><span><h3>الموارد البشرية والرواتب</h3><span class="en-name en">Human Resources · Payroll</span></span></span>
+      <span class="tag feeds">يغذّي المصروفات</span>
+    </button>
+
+    <button class="node" data-id="mfg" data-cat="supply" data-impact="direct" style="left:27%;top:87%">
+      <span class="row"><span class="badge">MFG</span><span><h3>التصنيع والإنتاج</h3><span class="en-name en">Production Control</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="inventory" data-cat="supply" data-impact="direct" style="left:14%;top:71%">
+      <span class="row"><span class="badge">INV</span><span><h3>المخزون والمستودعات</h3><span class="en-name en">Inventory · Warehouse Mgmt</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="procurement" data-cat="supply" data-impact="feeds" style="left:11%;top:50%">
+      <span class="row"><span class="badge">PO</span><span><h3>المشتريات والتوريد</h3><span class="en-name en">Procurement &amp; Sourcing</span></span></span>
+      <span class="tag feeds">يغذّي الموردين والمخزون</span>
+    </button>
+
+    <button class="node" data-id="cash" data-cat="fin" data-impact="direct" style="left:14%;top:29%">
+      <span class="row"><span class="badge">CB</span><span><h3>النقدية والبنوك</h3><span class="en-name en">Cash &amp; Bank Management</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+
+    <button class="node" data-id="ap" data-cat="fin" data-impact="direct" style="left:28%;top:14%">
+      <span class="row"><span class="badge">AP</span><span><h3>حسابات الموردين</h3><span class="en-name en">Accounts Payable</span></span></span>
+      <span class="tag direct">تأثير مالي مباشر</span>
+    </button>
+  </div>
+
+  <!-- ============ DETAIL PANEL ============ -->
+  <div class="panel" aria-live="polite">
+    <div>
+      <h3 id="p-title">شجرة الحسابات + دفتر الأستاذ العام</h3>
+      <div class="en-name en" id="p-en">Chart of Accounts · General Ledger</div>
+      <p id="p-desc">الوحدة الأم: فيها الحسابات الرئيسية (أصول، التزامات، إيرادات، مصروفات) والأبعاد المالية وهياكل الحسابات والعملات والتقويم المالي. كل وحدة تانية دفتر فرعي (Subledger) بيرحّل قيوده هنا، ومن هنا بتطلع ميزان المراجعة والقوائم المالية.</p>
+    </div>
+    <div>
+      <h4>مثال على القيد المحاسبي</h4>
+      <div class="posting">
+        <div class="dr"><small>من حـ/ مدين · Debit</small><span id="p-dr">أي حساب حسب طبيعة الحركة</span></div>
+        <div class="cr"><small>إلى حـ/ دائن · Credit</small><span id="p-cr">الحساب المقابل — والقيد لازم يتوازن</span></div>
+      </div>
+    </div>
+    <div>
+      <h4>بيتصل بمين؟</h4>
+      <div class="rel" id="p-rel"><button type="button">حسابات الموردين</button><button type="button">حسابات العملاء</button><button type="button">النقدية والبنوك</button><button type="button">المخزون والمستودعات</button><button type="button">المشاريع</button></div>
+      <p id="p-link" style="font-size:.92rem">متصلة بكل الوحدات: مفيش حركة مالية في النظام بتفلت منها.</p>
+    </div>
+    <div class="panel-extra">
+      <div>
+        <h4>مسار إعداد الترحيل في D365</h4>
+        <div class="setup-path"><span class="en" id="p-setup" dir="ltr">General ledger &gt; Chart of accounts &gt; Accounts &gt; Main accounts</span></div>
+        <p class="setup-note" id="p-setup-note">وهياكل الحسابات من General ledger &gt; Setup &gt; Ledger، والأبعاد من General ledger &gt; Chart of accounts &gt; Dimensions &gt; Financial dimensions.</p>
+      </div>
+      <div>
+        <h4>جدول القيود الأساسية</h4>
+        <table class="jtable">
+          <thead><tr><th>الحدث</th><th>مدين Debit</th><th>دائن Credit</th></tr></thead>
+          <tbody id="p-journal"><tr><td data-l="الحدث">قيد يومية يدوي</td><td data-l="مدين">الحساب المختار + الأبعاد</td><td data-l="دائن">الحساب المقابل + الأبعاد</td></tr><tr><td data-l="الحدث">ترحيل من دفتر فرعي</td><td data-l="مدين">حساب رقابي (عملاء/موردون)</td><td data-l="دائن">إيراد أو مصروف مقابل</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOW THE LINK WORKS ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>إزاي شجرة الحسابات بتربط الوحدات فعليًا؟</h2>
+      <p>المستخدم التشغيلي ما بيكتبش قيود بإيده. النظام بيترجم كل حركة تشغيلية لقيد محاسبي تلقائيًا في خمس خطوات:</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><h3>حركة تشغيلية</h3><p>استلام بضاعة، فاتورة بيع، صرف راتب، إهلاك أصل… في الوحدة صاحبة الحركة.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h3>ملف الترحيل</h3><p><span class="en">Posting Profile / Posting Type</span> بيحدد الحساب المقابل: حساب المورد، المخزون، الإيراد…</p></div></div>
+      <div class="step"><div class="num">3</div><div><h3>هيكل الحسابات</h3><p><span class="en">Account Structure</span> بيتأكد إن تركيبة الحساب الرئيسي + الأبعاد المالية مسموح بيها.</p></div></div>
+      <div class="step"><div class="num">4</div><div><h3>قيد في دفتر الأستاذ</h3><p>يتولّد <span class="en">Voucher</span> متوازن مدين = دائن، ويرحَّل من الدفتر الفرعي (<span class="en">Subledger</span>) إلى الـ GL.</p></div></div>
+      <div class="step"><div class="num">5</div><div><h3>تقارير مالية</h3><p>ميزان مراجعة وقوائم مالية وتحليلات بالأبعاد، كلها من مصدر واحد متسق.</p></div></div>
+    </div>
+    <div class="dims">
+      <b>الأبعاد المالية <span class="en">(Financial Dimensions)</span> — البُعد التحليلي اللي بيتلزق على كل قيد:</b>
+      <span>القسم Department</span><span>مركز التكلفة Cost Center</span><span>وحدة الأعمال Business Unit</span>
+      <span>المشروع Project</span><span>الفرع / الموقع</span><span>المنتج أو خط الإنتاج</span>
+      <p>يعني الحساب الرئيسي بيقول «صرفنا على إيه؟» (رواتب، إهلاك، تكلفة بضاعة)، والأبعاد بتقول «لمين وفين؟» — وبكده نفس شجرة الحسابات بتخدم كل الوحدات وتطلع تقارير مقطعة بأي بُعد من غير ما نضاعف الحسابات.</p>
+    </div>
+  </section>
+
+  <!-- ============ CHAIR STORY ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>حكاية كرسي واحد: من الشراء إلى الربح</h2>
+      <p>مثال واحد بسيط بالدينار الكويتي بيجمع كل اللي فات: اشترينا كرسي بـ <b>60 د.ك</b> وبعناه بـ <b>100 د.ك</b>.
+        تابع القيد في كل خطوة — الأرقام من غير ضريبة للتبسيط.</p>
+    </div>
+    <div class="chair">
+      <div class="c-step"><span class="c-amt">60 د.ك</span><div class="c-num">1</div>
+        <h3>أمر شراء الكرسي</h3><span class="c-mod">المشتريات Procurement</span>
+        <p>اتفقنا مع المورد على السعر. لسه ما استلمناش حاجة، فده التزام مستقبلي بس — ويمكن حجز موازنة لو الرقابة مفعّلة.</p>
+        <div class="c-journal">لا يوجد قيد محاسبي بعد</div></div>
+      <div class="c-step"><span class="c-amt">60 د.ك</span><div class="c-num">2</div>
+        <h3>استلام الكرسي في المخزن</h3><span class="c-mod">المخزون Inventory</span>
+        <p>الكرسي بقى أصل عندنا في المخزون، وفي المقابل علينا استحقاق مؤقت للمورد لحد ما تيجي فاتورته.</p>
+        <div class="c-journal"><span class="pill dr">مدين</span>المخزون 60<br><span class="pill cr">دائن</span>استحقاق مشتريات (GRNI) 60</div></div>
+      <div class="c-step"><span class="c-amt">60 د.ك</span><div class="c-num">3</div>
+        <h3>فاتورة المورد</h3><span class="c-mod">حسابات الموردين AP</span>
+        <p>وصلت الفاتورة وطابقناها مع أمر الشراء والاستلام، فالاستحقاق المؤقت اتحوّل لالتزام فعلي باسم المورد.</p>
+        <div class="c-journal"><span class="pill dr">مدين</span>استحقاق المشتريات 60<br><span class="pill cr">دائن</span>الموردون 60</div></div>
+      <div class="c-step"><span class="c-amt">60 د.ك</span><div class="c-num">4</div>
+        <h3>الدفع للمورد</h3><span class="c-mod">النقدية والبنوك Cash &amp; Bank</span>
+        <p>حوّلنا الفلوس من البنك، فالالتزام اتقفل ورصيد البنك نقص بنفس القيمة.</p>
+        <div class="c-journal"><span class="pill dr">مدين</span>الموردون 60<br><span class="pill cr">دائن</span>البنك 60</div></div>
+      <div class="c-step"><span class="c-amt">100 د.ك</span><div class="c-num">5</div>
+        <h3>بيع الكرسي للعميل</h3><span class="c-mod">المبيعات + العملاء + المخزون</span>
+        <p>قيدان في نفس اللحظة: إثبات الإيراد ومديونية العميل، وإثبات تكلفة الكرسي وخروجه من المخزون.</p>
+        <div class="c-journal"><span class="pill dr">مدين</span>العملاء 100 &nbsp;<span class="pill cr">دائن</span>الإيرادات 100<br>
+        <span class="pill dr">مدين</span>تكلفة البضاعة المباعة 60 &nbsp;<span class="pill cr">دائن</span>المخزون 60</div></div>
+      <div class="c-step"><span class="c-amt">100 د.ك</span><div class="c-num">6</div>
+        <h3>تحصيل الفلوس من العميل</h3><span class="c-mod">النقدية والبنوك Cash &amp; Bank</span>
+        <p>العميل دفع، فمديونيته اتقفلت ورصيد البنك زاد. كده دورة الكرسي اكتملت من الشراء للتحصيل.</p>
+        <div class="c-journal"><span class="pill dr">مدين</span>البنك 100<br><span class="pill cr">دائن</span>العملاء 100</div></div>
+    </div>
+    <div class="chair-result">
+      <div class="eq">إيراد <b>100</b> − تكلفة <b>60</b> = ربح إجمالي <b>40 د.ك</b></div>
+      <p>تنبيه: أسماء الحسابات وأرقامها تختلف من شركة لأخرى حسب تصميم شجرة الحسابات وملفات الترحيل عندها —
+        الثابت هو منطق المدين والدائن، مش الاسم.</p>
+    </div>
+  </section>
+
+  <!-- ============ POSTING MATRIX ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>مصفوفة الترحيل: كل حدث وقيدُه</h2>
+      <p>أشهر الأحداث اللي ليها تأثير مالي مباشر، وازاي بتترجم لمدين ودائن في شجرة الحسابات.</p>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>الحدث</th><th>الوحدة صاحبة الحركة</th><th>القيد المحاسبي</th></tr></thead>
+        <tbody>
+          <tr><td data-l="الحدث"><b>استلام بضاعة من مورد</b></td><td data-l="الوحدة" class="mod">المخزون / المشتريات</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>المخزون &nbsp;<span class="pill cr">دائن</span>استحقاق مشتريات (GRNI)</td></tr>
+          <tr><td data-l="الحدث"><b>فاتورة مورد</b></td><td data-l="الوحدة" class="mod">حسابات الموردين AP</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>استحقاق المشتريات + ضريبة مدخلات &nbsp;<span class="pill cr">دائن</span>الموردون</td></tr>
+          <tr><td data-l="الحدث"><b>دفع للمورد</b></td><td data-l="الوحدة" class="mod">النقدية والبنوك</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>الموردون &nbsp;<span class="pill cr">دائن</span>البنك</td></tr>
+          <tr><td data-l="الحدث"><b>فاتورة بيع لعميل</b></td><td data-l="الوحدة" class="mod">حسابات العملاء AR</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>العملاء &nbsp;<span class="pill cr">دائن</span>الإيرادات + ضريبة مخرجات</td></tr>
+          <tr><td data-l="الحدث"><b>خروج بضاعة مباعة</b></td><td data-l="الوحدة" class="mod">المخزون</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>تكلفة البضاعة المباعة COGS &nbsp;<span class="pill cr">دائن</span>المخزون</td></tr>
+          <tr><td data-l="الحدث"><b>إهلاك أصل ثابت</b></td><td data-l="الوحدة" class="mod">الأصول الثابتة</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>مصروف الإهلاك &nbsp;<span class="pill cr">دائن</span>مجمع الإهلاك</td></tr>
+          <tr><td data-l="الحدث"><b>استحقاق رواتب</b></td><td data-l="الوحدة" class="mod">الرواتب Payroll</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>مصروف الرواتب &nbsp;<span class="pill cr">دائن</span>رواتب مستحقة واستقطاعات</td></tr>
+          <tr><td data-l="الحدث"><b>تكلفة على مشروع</b></td><td data-l="الوحدة" class="mod">المشاريع</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>أعمال تحت التنفيذ / تكلفة مشروع &nbsp;<span class="pill cr">دائن</span>الموردون أو الرواتب</td></tr>
+          <tr><td data-l="الحدث"><b>بيع من نقطة بيع</b></td><td data-l="الوحدة" class="mod">التجارة Commerce</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>النقدية / مستحقات بطاقات &nbsp;<span class="pill cr">دائن</span>إيرادات التجزئة + الضريبة</td></tr>
+          <tr><td data-l="الحدث"><b>ضريبة مدخلات على فاتورة مورد</b></td><td data-l="الوحدة" class="mod">الضرائب Tax</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>ضريبة قيمة مضافة مستردة &nbsp;<span class="pill cr">دائن</span>الموردون</td></tr>
+          <tr><td data-l="الحدث"><b>تسوية وسداد الضريبة</b></td><td data-l="الوحدة" class="mod">الضرائب Tax</td>
+              <td data-l="القيد"><span class="pill dr">مدين</span>ضريبة مستحقة (بعد خصم المستردة) &nbsp;<span class="pill cr">دائن</span>البنك</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ ECOSYSTEM ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>وباقي منظومة Dynamics 365؟</h2>
+      <p>دي تطبيقات بتشتغل جنب Finance &amp; Operations وبتتكامل معاها (غالبًا عبر Dataverse وDual-write)،
+         لكنها ما بترحّلش قيود مباشرة في شجرة الحسابات — تأثيرها المالي بيظهر لما الحركة توصل لوحدة مالية.</p>
+    </div>
+    <div class="eco">
+      <div><h3>المبيعات وخدمة العملاء</h3><span class="en-name en">Sales · Customer Service</span>
+        <p>إدارة الفرص والعروض والحالات. العرض اللي بيتحول لأمر بيع هو اللي بيبدأ دورة الإيراد في الـ F&amp;O.</p></div>
+      <div><h3>الخدمات الميدانية</h3><span class="en-name en">Field Service</span>
+        <p>أوامر شغل وزيارات فنيين وقطع غيار — التكلفة والفوترة بتتولد في المشاريع أو المبيعات.</p></div>
+      <div><h3>التسويق وبيانات العملاء</h3><span class="en-name en">Customer Insights</span>
+        <p>حملات ورحلات عميل وشرائح — تأثيرها مالي غير مباشر عبر زيادة المبيعات، من غير قيود.</p></div>
+      <div><h3>إدارة المشاريع الحديثة</h3><span class="en-name en">Project Operations</span>
+        <p>تخطيط موارد المشاريع والفوترة، وبتتكامل مع محاسبة المشاريع في الـ Finance للاعتراف بالإيراد والتكلفة.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ NON-POSTING MODULES ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>موديولات بلا قيد مباشر… لكنها بتقرر القيد هيقع فين</h2>
+      <p>دي وحدات ما بترحّلش قيود بنفسها، لكن إعداداتها وبياناتها هي اللي بتحدد الحساب والأبعاد اللي هيقع عليها
+        قيد الموديولات المالية — فغلطة فيها بتظهر في الحسابات حتى لو المحاسب ما لمسهاش.</p>
+    </div>
+    <div class="nopost">
+      <div><h3>إدارة معلومات المنتجات</h3><span class="en-name en">Product Information Management</span>
+        <p>تعريف الأصناف ومجموعات الأصناف (Item Groups) ومجموعات النماذج (Item Model Groups). مجموعة الصنف هي اللي
+          بتربط الصنف بحسابات المخزون والتكلفة والإيراد في إعدادات الترحيل، فتصنيف صنف غلط = قيد على حساب غلط.</p></div>
+      <div><h3>إدارة المستودعات</h3><span class="en-name en">Warehouse Management (WMS)</span>
+        <p>المواقع ومناطق التخزين وتوجيهات الموقع (Location Directives) وأعمال الاستلام والصرف (Work). الـ WMS بينظّم
+          الحركة فعليًا، لكن القيد المحاسبي بيطلع من حركات المخزون في Inventory Management — مش من الـ WMS نفسه.</p></div>
+      <div><h3>التخطيط الرئيسي</h3><span class="en-name en">Master Planning</span>
+        <p>حساب الاحتياجات واقتراح أوامر شراء وإنتاج مخططة (Planned Orders). الأمر المخطط اقتراح بس ومن غير أي قيد؛
+          التأثير المالي بيبدأ بس لما يتأكد (Firming) ويتحول لأمر شراء أو إنتاج فعلي.</p></div>
+      <div><h3>الموارد البشرية</h3><span class="en-name en">Human Resources</span>
+        <p>بيانات الموظفين والوظائف والهيكل التنظيمي والأقسام. الـ HR نفسه من غير قيود، لكنه بيغذّي الأبعاد المالية
+          (القسم ومركز التكلفة) وبيانات الموظف اللي وحدة الرواتب Payroll بتحسب وترحّل على أساسها.</p></div>
+      <div><h3>إدارة المنظمة</h3><span class="en-name en">Organization Administration</span>
+        <p>الكيانات القانونية (Legal Entities) ووحدات التشغيل والتسلسلات الهرمية. هي اللي بتحدد «القيد ده يخص أي شركة
+          وأي فرع»، وبتغذّي الأبعاد المالية اللي بتتلزق على كل قيد في النظام.</p></div>
+      <div class="warn"><h3>الموازنات — حالة خاصة</h3><span class="en-name en">Budgeting</span>
+        <p>تدقيق مهم: الموازنة مش «بلا أثر» ولا هي قيد فعلي في دفتر الأستاذ. ليها سجل موازنة (Budget Register) ودفتر
+          موازنة منفصل عن القيود الفعلية، ورقابة الموازنة (Budget Control) بتحجز التزامات (Encumbrances) عند اعتماد
+          طلب الشراء وتقدر تمنع الصرف قبل ما يحصل — لكنها ما بتغيّرش أرصدة الـ GL الفعلية.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ GLOSSARY ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>قاموس مصطلحات صغير</h2>
+      <p>ثمانية مصطلحات لو فهمتهم، هتفهم ٩٠٪ من كلام أي مشروع D365.</p>
+    </div>
+    <div class="gloss">
+      <div><span class="en-term en">ERP</span><h3>نظام تخطيط موارد الشركة</h3>
+        <p>برنامج إداري شامل يربط أقسام الشركة كلها في نظام واحد، بدل ما كل قسم يشتغل بملفاته لوحده.</p></div>
+      <div><span class="en-term en">Legal Entity</span><h3>الكيان القانوني</h3>
+        <p>الشركة المسجلة قانونيًا داخل النظام؛ ليها دفتر أستاذ وقوائم مالية مستقلة، وممكن تشارك شجرة الحسابات مع كيانات أخرى أو تستخدم شجرة مختلفة حسب التصميم.</p></div>
+      <div><span class="en-term en">Main Account</span><h3>الحساب الرئيسي</h3>
+        <p>رقم واسم الحساب في شجرة الحسابات (مثل 110100 البنك)، وبيجاوب على سؤال: صرفنا أو كسبنا في إيه؟</p></div>
+      <div><span class="en-term en">Financial Dimensions</span><h3>الأبعاد المالية</h3>
+        <p>وسوم تحليلية بتتلزق على القيد (قسم، مركز تكلفة، مشروع) وبتجاوب: لمين وفين؟ من غير ما نضاعف الحسابات.</p></div>
+      <div><span class="en-term en">Posting Profile</span><h3>ملف الترحيل</h3>
+        <p>الإعداد اللي بيقول للنظام: الحركة دي تترحّل على أي حساب؟ هو المترجم بين التشغيل والمحاسبة.</p></div>
+      <div><span class="en-term en">Journal / Voucher</span><h3>اليومية / القيد</h3>
+        <p>اليومية حاوية إدخال القيود، والقيد (Voucher) هو المستند المحاسبي المرحّل فعليًا برقم فريد.</p></div>
+      <div><span class="en-term en">Debit / Credit</span><h3>مدين / دائن</h3>
+        <p>طرفا كل قيد محاسبي، ولازم يتساووا دائمًا. المدين يزوّد الأصول والمصروفات، والدائن يزوّد الالتزامات والإيرادات.</p></div>
+      <div><span class="en-term en">Subledger</span><h3>الدفتر الفرعي</h3>
+        <p>تفاصيل كل عميل أو مورد أو أصل في وحدته، وملخصها بيظهر في حساب رقابي واحد في دفتر الأستاذ العام.</p></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="6" fill="#f5b921"/>
+      <circle cx="24" cy="24" r="14" stroke="#f5b921" stroke-width="2.4" stroke-dasharray="4 5"/>
+      <circle cx="24" cy="10" r="3.4" fill="#fff"/><circle cx="36" cy="31" r="3.4" fill="#fff"/><circle cx="12" cy="31" r="3.4" fill="#fff"/>
+    </svg>
+    <p><b>الخلاصة:</b> الوحدات التشغيلية بتوصف «إيه اللي حصل» في الواقع، وشجرة الحسابات بتترجمه لـ«إيه أثره المالي».
+      عشان كده تصميم شجرة الحسابات والأبعاد المالية وملفات الترحيل هو أهم قرار في أي مشروع D365 —
+      لأنه بيحدد شكل كل قيد وتقرير هيطلع من النظام بعد كده.</p>
+  </div>
+
+  <footer><b>شادي عامر | Shady Amer</b> — التسميات والوحدات حسب Microsoft Dynamics 365 Finance &amp; Operations — قد تختلف الحزم والتراخيص حسب إصدار الشركة وطبيعة نشاطها. Dynamics 365 Business Central منتج منفصل للشركات الصغيرة والمتوسطة.</footer>
+  </div>
+  <!-- Static English copy: shown by CSS alone when JavaScript does not run
+       (e.g. Google Drive preview). With JavaScript, the container above is
+       translated in place and this copy stays hidden. -->
+  <div class="lang-en-content" lang="en" dir="ltr">
+
+  <header class="hero">
+    <span class="kicker"><span class="dot"></span> Microsoft Dynamics 365 · Finance &amp; Operations</span>
+    <span class="brand-chip">By: Shady Amer <span class="en">Shady Amer</span></span>
+    <h1>The <span class="hl">D365</span> module map… and how the Chart of Accounts connects them all</h1>
+    <p class="sub">Each module works in its own world: procurement, inventory, sales, projects. But the moment a transaction has a <b>financial impact</b>, every road leads to one place: <b>the Chart of Accounts</b> and the General Ledger. Tap any module to see its role, its journal entry, and how it connects to the other modules.</p>
+    <div class="legend">
+      <span><i style="background:var(--fin)"></i>Core Finance</span>
+      <span><i style="background:var(--supply)"></i>Supply Chain &amp; Operations</span>
+      <span><i style="background:var(--rev)"></i>Revenue &amp; Projects</span>
+      <span><i style="background:var(--people)"></i>People &amp; Services</span>
+      <span><i style="background:var(--control)"></i>Control &amp; Planning</span>
+    </div>
+  </header>
+
+  <!-- ============ WHAT IS ERP ============ -->
+  <div class="erp-intro">
+    <div>
+      <h2>First: what is an ERP, anyway?</h2>
+      <p>Imagine the company as a city, and each department a neighborhood working its own way: Procurement buys, warehouses receive, the factory produces, Sales sells, and HR pays salaries. An <b>ERP is a comprehensive management system</b> that runs the whole company as one system, so every transaction in any department is reflected immediately in the others. <b>Its accounting part is very important</b> because it links every transaction to its financial effect in the Chart of Accounts — but it is <b>not the only part</b>, and that is what the map below is about.</p>
+    </div>
+    <div>
+      <h3>It also includes non-financial management and operational aspects:</h3>
+      <div class="chips">
+        <span>Approvals &amp; Workflow</span><span>Quality Management</span><span>Asset Maintenance</span>
+        <span>Production &amp; Requirements Planning</span><span>Attendance &amp; Employee Appraisal</span><span>Document Management</span>
+        <span>Warehouse &amp; Shipping Management</span><span>Customer Service</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="filters" role="group" aria-label="Filter by financial impact">
+      <button data-filter="all" aria-pressed="true">All modules</button>
+      <button data-filter="direct" aria-pressed="false">Direct financial impact</button>
+      <button data-filter="feeds" aria-pressed="false">Feeds Finance</button>
+      <button data-filter="control" aria-pressed="false">Control &amp; planning</button>
+    </div>
+    <span class="hint">Gold lines = the selected module’s connections to the other modules</span>
+  </div>
+
+
+  <!-- ============ FLOW WALKTHROUGH ============ -->
+  <div class="flowbar">
+    <div class="fb-head">
+      <h2>Walk a complete business cycle on the map, step by step</h2>
+      <span class="hint">Pick a cycle and we will highlight the participating modules and their gold path on the map below</span>
+    </div>
+    <div class="flow-tabs" role="group" aria-label="Choose a business cycle"><button type="button" data-flow="p2p" aria-pressed="false">Procure-to-Pay P2P</button><button type="button" data-flow="o2c" aria-pressed="false">Order-to-Cash O2C</button><button type="button" data-flow="pos" aria-pressed="false">From POS to Bank</button><button type="button" data-flow="mfgf" aria-pressed="false">From Raw Material to Product</button><button type="button" data-flow="r2r" aria-pressed="false">Record-to-Report R2R</button></div>
+    <div class="flow-step" hidden>
+      <div class="fs-top">
+        <span class="fs-title"></span>
+        <span class="fs-count"></span>
+      </div>
+      <div class="fs-bar"><i style="width:0%"></i></div>
+      <p></p>
+      <div class="fs-journal"></div>
+      <div class="fs-mods"></div>
+      <div class="fs-nav">
+        <button type="button" class="ghost">◀ Previous step</button>
+        <button type="button">Next step ▶</button>
+        <button type="button" class="ghost">End cycle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MINDMAP ============ -->
+  <div class="board">
+    <svg class="wires-svg" aria-hidden="true"></svg>
+
+    <button class="center active" data-id="coa">
+      <svg class="tree" width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true" style="margin:0 auto;display:block">
+        <circle cx="24" cy="8" r="5" fill="#f5b921"></circle>
+        <path d="M24 13v9M24 22H10v6M24 22h14v6M24 22v6" stroke="#f5b921" stroke-width="2.6" stroke-linecap="round"></path>
+        <circle cx="10" cy="34" r="5" fill="#fff"></circle><circle cx="24" cy="34" r="5" fill="#fff"></circle><circle cx="38" cy="34" r="5" fill="#fff"></circle>
+      </svg>
+      <h2>Chart of Accounts + General Ledger</h2>
+      <div class="en-sub en">Chart of Accounts · General Ledger</div>
+      <p>The financial heart of the system: every entry from any module must pass through here before it appears in the trial balance and financial statements.</p>
+      <div class="equation"><b>Main Account</b><span class="op">+</span><b>Financial Dimensions</b><span class="op">=</span><b>Journal Entry</b></div>
+    </button>
+
+    <button class="node" data-id="budget" data-cat="control" data-impact="control" style="left:50%;top:8.5%">
+      <span class="row"><span class="badge">BC</span><span><h3>Budgeting &amp; Costing</h3><span class="en-name en">Budgeting · Cost Accounting</span></span></span>
+      <span class="tag control">Control before spending</span>
+    </button>
+
+    <button class="node" data-id="tax" data-cat="fin" data-impact="direct" style="left:66%;top:12%">
+      <span class="row"><span class="badge">TAX</span><span><h3>Tax</h3><span class="en-name en">Tax</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="ar" data-cat="fin" data-impact="direct" style="left:82%;top:23%">
+      <span class="row"><span class="badge">AR</span><span><h3>Accounts Receivable</h3><span class="en-name en">Accounts Receivable</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="fa" data-cat="fin" data-impact="direct" style="left:89%;top:40%">
+      <span class="row"><span class="badge">FA</span><span><h3>Fixed Assets</h3><span class="en-name en">Fixed Assets</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="commerce" data-cat="rev" data-impact="direct" style="left:88%;top:60%">
+      <span class="row"><span class="badge">COM</span><span><h3>Commerce &amp; Point of Sale</h3><span class="en-name en">Commerce / Retail</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="projects" data-cat="rev" data-impact="direct" style="left:79%;top:78%">
+      <span class="row"><span class="badge">PRJ</span><span><h3>Project Management &amp; Accounting</h3><span class="en-name en">Project Mgmt &amp; Accounting</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="sales" data-cat="rev" data-impact="feeds" style="left:63%;top:89%">
+      <span class="row"><span class="badge">SO</span><span><h3>Sales &amp; Sales Orders</h3><span class="en-name en">Sales &amp; Marketing</span></span></span>
+      <span class="tag feeds">Feeds Receivables &amp; Inventory</span>
+    </button>
+
+    <button class="node" data-id="hr" data-cat="people" data-impact="feeds" style="left:45%;top:92%">
+      <span class="row"><span class="badge">HR</span><span><h3>Human Resources &amp; Payroll</h3><span class="en-name en">Human Resources · Payroll</span></span></span>
+      <span class="tag feeds">Feeds Expenses</span>
+    </button>
+
+    <button class="node" data-id="mfg" data-cat="supply" data-impact="direct" style="left:27%;top:87%">
+      <span class="row"><span class="badge">MFG</span><span><h3>Manufacturing &amp; Production</h3><span class="en-name en">Production Control</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="inventory" data-cat="supply" data-impact="direct" style="left:14%;top:71%">
+      <span class="row"><span class="badge">INV</span><span><h3>Inventory &amp; Warehouses</h3><span class="en-name en">Inventory · Warehouse Mgmt</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="procurement" data-cat="supply" data-impact="feeds" style="left:11%;top:50%">
+      <span class="row"><span class="badge">PO</span><span><h3>Procurement &amp; Sourcing</h3><span class="en-name en">Procurement &amp; Sourcing</span></span></span>
+      <span class="tag feeds">Feeds Payables &amp; Inventory</span>
+    </button>
+
+    <button class="node" data-id="cash" data-cat="fin" data-impact="direct" style="left:14%;top:29%">
+      <span class="row"><span class="badge">CB</span><span><h3>Cash &amp; Bank</h3><span class="en-name en">Cash &amp; Bank Management</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+
+    <button class="node" data-id="ap" data-cat="fin" data-impact="direct" style="left:28%;top:14%">
+      <span class="row"><span class="badge">AP</span><span><h3>Accounts Payable</h3><span class="en-name en">Accounts Payable</span></span></span>
+      <span class="tag direct">Direct financial impact</span>
+    </button>
+  </div>
+
+  <!-- ============ DETAIL PANEL ============ -->
+  <div class="panel" aria-live="polite">
+    <div>
+      <h3>Chart of Accounts + General Ledger</h3>
+      <div class="en-name en">Chart of Accounts · General Ledger</div>
+      <p>The parent module: it holds the main accounts (assets, liabilities, revenue, expenses), financial dimensions, account structures, currencies and the fiscal calendar. Every other module is a subledger that posts its entries here, and this is where the trial balance and financial statements come from.</p>
+    </div>
+    <div>
+      <h4>Example journal entry</h4>
+      <div class="posting">
+        <div class="dr"><small>Debit</small><span>Any account, depending on the transaction</span></div>
+        <div class="cr"><small>Credit</small><span>The offsetting account — the entry must balance</span></div>
+      </div>
+    </div>
+    <div>
+      <h4>Connects to</h4>
+      <div class="rel"><button type="button">Accounts Payable</button><button type="button">Accounts Receivable</button><button type="button">Cash &amp; Bank</button><button type="button">Inventory &amp; Warehouses</button><button type="button">Projects</button></div>
+      <p style="font-size:.92rem">Connected to every module: no financial transaction in the system escapes it.</p>
+    </div>
+    <div class="panel-extra">
+      <div>
+        <h4>Posting setup path in D365</h4>
+        <div class="setup-path"><span class="en" dir="ltr">General ledger &gt; Chart of accounts &gt; Accounts &gt; Main accounts</span></div>
+        <p class="setup-note">Account structures are set up under General ledger &gt; Setup &gt; Ledger, and dimensions under General ledger &gt; Chart of accounts &gt; Dimensions &gt; Financial dimensions.</p>
+      </div>
+      <div>
+        <h4>Core journal entries</h4>
+        <table class="jtable">
+          <thead><tr><th>Event</th><th>Debit</th><th>Credit</th></tr></thead>
+          <tbody><tr><td data-l="Event">Manual journal entry</td><td data-l="Debit">Chosen account + dimensions</td><td data-l="Credit">Offsetting account + dimensions</td></tr><tr><td data-l="Event">Posting from a subledger</td><td data-l="Debit">Control account (customers/vendors)</td><td data-l="Credit">Offsetting revenue or expense</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOW THE LINK WORKS ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>How does the Chart of Accounts actually connect the modules?</h2>
+      <p>The operational user never writes entries by hand. The system translates every operational transaction into a journal entry automatically, in five steps:</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><div><h3>Operational transaction</h3><p>Receiving goods, a sales invoice, paying a salary, depreciating an asset… in the module that owns the transaction.</p></div></div>
+      <div class="step"><div class="num">2</div><div><h3>Posting Profile</h3><p><span class="en">Posting Profile / Posting Type</span> determines the offsetting account: the vendor account, inventory, revenue…</p></div></div>
+      <div class="step"><div class="num">3</div><div><h3>Account Structure</h3><p><span class="en">Account Structure</span> checks that the combination of main account + financial dimensions is allowed.</p></div></div>
+      <div class="step"><div class="num">4</div><div><h3>General ledger entry</h3><p>A <span class="en">Voucher</span> is generated, balanced debit = credit, and posted from the subledger (<span class="en">Subledger</span>) to the GL.</p></div></div>
+      <div class="step"><div class="num">5</div><div><h3>Financial reports</h3><p>Trial balance, financial statements and dimension analytics, all from one consistent source.</p></div></div>
+    </div>
+    <div class="dims">
+      <b>Financial Dimensions <span class="en">(Financial Dimensions)</span> — the analytical tag attached to every journal entry:</b>
+      <span>Department</span><span>Cost Center</span><span>Business Unit</span>
+      <span>Project</span><span>Branch / Location</span><span>Product or Production Line</span>
+      <p>In other words, the main account says “what did we spend on?” (salaries, depreciation, cost of goods), and the dimensions say “for whom and where?” — so the same Chart of Accounts serves every module and produces reports sliced by any dimension without multiplying accounts.</p>
+    </div>
+  </section>
+
+  <!-- ============ CHAIR STORY ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>The story of one chair: from purchase to profit</h2>
+      <p>One simple example in Kuwaiti dinars brings it all together: we bought a chair for <b>KWD 60</b> and sold it for <b>KWD 100</b>. Follow the journal entry at each step — figures exclude tax, for simplicity.</p>
+    </div>
+    <div class="chair">
+      <div class="c-step"><span class="c-amt">KWD 60</span><div class="c-num">1</div>
+        <h3>Purchase order for the chair</h3><span class="c-mod">Procurement</span>
+        <p>We agreed the price with the vendor. We have not received anything yet, so this is only a future commitment — possibly with a budget reservation if budget control is enabled.</p>
+        <div class="c-journal">No accounting entry yet</div></div>
+      <div class="c-step"><span class="c-amt">KWD 60</span><div class="c-num">2</div>
+        <h3>Receiving the chair into the warehouse</h3><span class="c-mod">Inventory</span>
+        <p>The chair became an asset in our inventory, and in return we owe the vendor a temporary accrual until his invoice arrives.</p>
+        <div class="c-journal"><span class="pill dr">Debit</span>Inventory 60<br><span class="pill cr">Credit</span>Purchase accrual (GRNI) 60</div></div>
+      <div class="c-step"><span class="c-amt">KWD 60</span><div class="c-num">3</div>
+        <h3>Vendor invoice</h3><span class="c-mod">Accounts Payable (AP)</span>
+        <p>The invoice arrived and we matched it with the purchase order and receipt, so the temporary accrual became an actual liability in the vendor’s name.</p>
+        <div class="c-journal"><span class="pill dr">Debit</span>Purchase accrual 60<br><span class="pill cr">Credit</span>Payables 60</div></div>
+      <div class="c-step"><span class="c-amt">KWD 60</span><div class="c-num">4</div>
+        <h3>Paying the vendor</h3><span class="c-mod">Cash &amp; Bank</span>
+        <p>We transferred the money from the bank, so the liability closed and the bank balance fell by the same amount.</p>
+        <div class="c-journal"><span class="pill dr">Debit</span>Payables 60<br><span class="pill cr">Credit</span>Bank 60</div></div>
+      <div class="c-step"><span class="c-amt">KWD 100</span><div class="c-num">5</div>
+        <h3>Selling the chair to the customer</h3><span class="c-mod">Sales + Receivables + Inventory</span>
+        <p>Two entries at the same moment: recognizing revenue and the customer receivable, and recognizing the chair’s cost and its exit from inventory.</p>
+        <div class="c-journal"><span class="pill dr">Debit</span>Receivables 100  <span class="pill cr">Credit</span>Revenue 100<br>
+        <span class="pill dr">Debit</span>Cost of goods sold 60  <span class="pill cr">Credit</span>Inventory 60</div></div>
+      <div class="c-step"><span class="c-amt">KWD 100</span><div class="c-num">6</div>
+        <h3>Collecting the money from the customer</h3><span class="c-mod">Cash &amp; Bank</span>
+        <p>The customer paid, so his receivable closed and the bank balance rose. The chair’s cycle is now complete, from purchase to collection.</p>
+        <div class="c-journal"><span class="pill dr">Debit</span>Bank 100<br><span class="pill cr">Credit</span>Receivables 100</div></div>
+    </div>
+    <div class="chair-result">
+      <div class="eq">Revenue <b>100</b> − Cost <b>60</b> = Gross profit <b>KWD 40</b></div>
+      <p>Note: account names and numbers differ from one company to another depending on their Chart of Accounts design and posting profiles — what stays constant is the debit and credit logic, not the name.</p>
+    </div>
+  </section>
+
+  <!-- ============ POSTING MATRIX ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>Posting matrix: every event and its entry</h2>
+      <p>The most common events with a direct financial impact, and how they translate into debit and credit in the Chart of Accounts.</p>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Event</th><th>Owning module</th><th>Journal entry</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Event"><b>Receiving goods from a vendor</b></td><td data-l="Module" class="mod">Inventory / Procurement</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Inventory  <span class="pill cr">Credit</span>Purchase accrual (GRNI)</td></tr>
+          <tr><td data-l="Event"><b>Vendor invoice</b></td><td data-l="Module" class="mod">Accounts Payable (AP)</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Purchase accrual + input tax  <span class="pill cr">Credit</span>Payables</td></tr>
+          <tr><td data-l="Event"><b>Payment to vendor</b></td><td data-l="Module" class="mod">Cash &amp; Bank</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Payables  <span class="pill cr">Credit</span>Bank</td></tr>
+          <tr><td data-l="Event"><b>Sales invoice to a customer</b></td><td data-l="Module" class="mod">Accounts Receivable (AR)</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Receivables  <span class="pill cr">Credit</span>Revenue + output tax</td></tr>
+          <tr><td data-l="Event"><b>Goods sold issued</b></td><td data-l="Module" class="mod">Inventory</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Cost of goods sold COGS  <span class="pill cr">Credit</span>Inventory</td></tr>
+          <tr><td data-l="Event"><b>Fixed asset depreciation</b></td><td data-l="Module" class="mod">Fixed Assets</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Depreciation expense  <span class="pill cr">Credit</span>Accumulated depreciation</td></tr>
+          <tr><td data-l="Event"><b>Salary accrual</b></td><td data-l="Module" class="mod">Payroll</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Salaries expense  <span class="pill cr">Credit</span>Salaries payable and deductions</td></tr>
+          <tr><td data-l="Event"><b>Cost charged to a project</b></td><td data-l="Module" class="mod">Projects</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Work in progress / project cost  <span class="pill cr">Credit</span>Payables or Payroll</td></tr>
+          <tr><td data-l="Event"><b>Point-of-sale sale</b></td><td data-l="Module" class="mod">Commerce</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Cash / card receivables  <span class="pill cr">Credit</span>Retail revenue + tax</td></tr>
+          <tr><td data-l="Event"><b>Input tax on a vendor invoice</b></td><td data-l="Module" class="mod">Tax</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Recoverable VAT  <span class="pill cr">Credit</span>Payables</td></tr>
+          <tr><td data-l="Event"><b>Tax settlement and payment</b></td><td data-l="Module" class="mod">Tax</td>
+              <td data-l="Entry"><span class="pill dr">Debit</span>Tax payable (after deducting recoverable tax)  <span class="pill cr">Credit</span>Bank</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ ECOSYSTEM ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>And the rest of the Dynamics 365 ecosystem?</h2>
+      <p>These apps work alongside Finance &amp; Operations and integrate with it (usually through Dataverse and Dual-write), but they post no entries directly to the Chart of Accounts — their financial effect appears when the transaction reaches a finance module.</p>
+    </div>
+    <div class="eco">
+      <div><h3>Sales &amp; Customer Service</h3><span class="en-name en">Sales · Customer Service</span>
+        <p>Managing opportunities, quotes and cases. The quote that turns into a sales order is what starts the revenue cycle in F&amp;O.</p></div>
+      <div><h3>Field Service</h3><span class="en-name en">Field Service</span>
+        <p>Work orders, technician visits and spare parts — cost and invoicing are generated in Projects or Sales.</p></div>
+      <div><h3>Marketing &amp; Customer Data</h3><span class="en-name en">Customer Insights</span>
+        <p>Campaigns, customer journeys and segments — an indirect financial effect through higher sales, with no entries.</p></div>
+      <div><h3>Modern Project Management</h3><span class="en-name en">Project Operations</span>
+        <p>Project resource planning and invoicing, integrating with project accounting in Finance for revenue and cost recognition.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ NON-POSTING MODULES ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>Modules with no direct entry… but they decide where the entry lands</h2>
+      <p>These modules post no entries themselves, but their setup and data determine the account and dimensions on which the finance modules’ entries land — so a mistake in them shows up in the accounts even if the accountant never touched them.</p>
+    </div>
+    <div class="nopost">
+      <div><h3>Product Information Management</h3><span class="en-name en">Product Information Management</span>
+        <p>Defining products, item groups and item model groups. The item group is what links a product to its inventory, cost and revenue accounts in posting setup, so classifying a product wrongly means an entry on the wrong account.</p></div>
+      <div><h3>Warehouse Management</h3><span class="en-name en">Warehouse Management (WMS)</span>
+        <p>Locations, storage zones, location directives and receiving/picking work. WMS organizes the physical movement, but the accounting entry comes from inventory transactions in Inventory Management — not from WMS itself.</p></div>
+      <div><h3>Master Planning</h3><span class="en-name en">Master Planning</span>
+        <p>Calculating requirements and proposing planned purchase and production orders. A planned order is only a proposal with no entry; the financial impact starts only when it is firmed into an actual purchase or production order.</p></div>
+      <div><h3>Human Resources</h3><span class="en-name en">Human Resources</span>
+        <p>Employee data, positions, the organizational hierarchy and departments. HR itself has no entries, but it feeds the financial dimensions (department and cost center) and the employee data on which Payroll calculates and posts.</p></div>
+      <div><h3>Organization Administration</h3><span class="en-name en">Organization Administration</span>
+        <p>Legal entities, operating units and hierarchies. It determines “which company and which branch this entry belongs to”, and feeds the financial dimensions attached to every entry in the system.</p></div>
+      <div class="warn"><h3>Budgeting — a special case</h3><span class="en-name en">Budgeting</span>
+        <p>An important nuance: the budget is neither “without effect” nor an actual general ledger entry. It has a budget register and a budget ledger separate from actual entries, and Budget Control reserves encumbrances when a purchase requisition is approved and can prevent spending before it happens — but it does not change actual GL balances.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ GLOSSARY ============ -->
+  <section>
+    <div class="sec-head">
+      <h2>A small glossary</h2>
+      <p>Eight terms that, once you understand them, will let you follow 90% of any D365 project conversation.</p>
+    </div>
+    <div class="gloss">
+      <div><span class="en-term en">ERP</span><h3>Enterprise Resource Planning</h3>
+        <p>A comprehensive management system that connects all company departments in one system, instead of each department working with its own files.</p></div>
+      <div><span class="en-term en">Legal Entity</span><h3>Legal Entity</h3>
+        <p>The legally registered company inside the system; it has its own general ledger and financial statements, and may share the Chart of Accounts with other entities or use a different one, depending on the design.</p></div>
+      <div><span class="en-term en">Main Account</span><h3>Main Account</h3>
+        <p>The account number and name in the Chart of Accounts (e.g. 110100 Bank); it answers the question: what did we spend or earn on?</p></div>
+      <div><span class="en-term en">Financial Dimensions</span><h3>Financial Dimensions</h3>
+        <p>Analytical tags attached to the entry (department, cost center, project) that answer: for whom and where? — without multiplying accounts.</p></div>
+      <div><span class="en-term en">Posting Profile</span><h3>Posting Profile</h3>
+        <p>The setup that tells the system which account a transaction posts to. It is the translator between operations and accounting.</p></div>
+      <div><span class="en-term en">Journal / Voucher</span><h3>Journal / Voucher</h3>
+        <p>The journal is the container for entering entries, and the voucher is the accounting document actually posted, with a unique number.</p></div>
+      <div><span class="en-term en">Debit / Credit</span><h3>Debit / Credit</h3>
+        <p>The two sides of every journal entry, which must always be equal. Debit increases assets and expenses; credit increases liabilities and revenue.</p></div>
+      <div><span class="en-term en">Subledger</span><h3>Subledger</h3>
+        <p>The detail of each customer, vendor or asset in its own module, summarized in one control account in the general ledger.</p></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="6" fill="#f5b921"></circle>
+      <circle cx="24" cy="24" r="14" stroke="#f5b921" stroke-width="2.4" stroke-dasharray="4 5"></circle>
+      <circle cx="24" cy="10" r="3.4" fill="#fff"></circle><circle cx="36" cy="31" r="3.4" fill="#fff"></circle><circle cx="12" cy="31" r="3.4" fill="#fff"></circle>
+    </svg>
+    <p><b>In short:</b> Operational modules describe “what happened” in reality, and the Chart of Accounts translates it into “what its financial effect is”. That is why designing the Chart of Accounts, financial dimensions and posting profiles is the most important decision in any D365 project — it determines the shape of every entry and report the system will produce afterwards.</p>
+  </div>
+
+  <footer><b>شادي عامر | Shady Amer</b> — Names and modules per Microsoft Dynamics 365 Finance &amp; Operations — packages and licensing may differ by company edition and industry. Dynamics 365 Business Central is a separate product for small and mid-sized companies.</footer>
+  </div>
+</div>
+
+<script>
+var DATA = {
+  coa:{t:"شجرة الحسابات + دفتر الأستاذ العام",en:"Chart of Accounts · General Ledger",
+    d:"الوحدة الأم: فيها الحسابات الرئيسية (أصول، التزامات، إيرادات، مصروفات) والأبعاد المالية وهياكل الحسابات والعملات والتقويم المالي. كل وحدة تانية دفتر فرعي (Subledger) بيرحّل قيوده هنا، ومن هنا بتطلع ميزان المراجعة والقوائم المالية.",
+    dr:"أي حساب حسب طبيعة الحركة",cr:"الحساب المقابل — والقيد لازم يتوازن",
+    link:"متصلة بكل الوحدات: مفيش حركة مالية في النظام بتفلت منها.",
+    rel:["ap","ar","cash","inventory","projects"]},
+  ap:{t:"حسابات الموردين",en:"Accounts Payable",
+    d:"إدارة فواتير الموردين والمدفوعات وثلاثية المطابقة (أمر شراء + استلام + فاتورة). دفتر فرعي: تفاصيل كل مورد عندها، والرصيد الإجمالي بيظهر في حساب رقابي (Control Account) في دفتر الأستاذ.",
+    dr:"استحقاق المشتريات + ضريبة القيمة المضافة (مدخلات)",cr:"حساب الموردين الرقابي",
+    link:"بتستقبل من المشتريات والمخزون، وبتدفع عن طريق البنوك، وبتحمّل تكاليف على المشاريع والأصول الثابتة.",
+    rel:["procurement","inventory","cash","fa","projects"]},
+  ar:{t:"حسابات العملاء",en:"Accounts Receivable",
+    d:"فواتير العملاء والتحصيل وحدود الائتمان والتحصيلات المتأخرة (Credit & Collections). زي الموردين: تفاصيل لكل عميل في الدفتر الفرعي ورصيد رقابي واحد في الـ GL.",
+    dr:"حساب العملاء الرقابي",cr:"إيرادات المبيعات + ضريبة القيمة المضافة (مخرجات)",
+    link:"بتستقبل فواتيرها من أوامر البيع والمشاريع ونقاط البيع، والتحصيل بيروح للبنوك.",
+    rel:["sales","projects","commerce","cash"]},
+  cash:{t:"النقدية والبنوك",en:"Cash & Bank Management",
+    d:"الحسابات البنكية والتسويات وكشوف الحساب والشيكات والتحويلات. هي نقطة الدخول والخروج الفعلية للفلوس، فكل تحصيل من عميل أو دفع لمورد أو راتب بيعدّي عليها.",
+    dr:"البنك (عند التحصيل من عميل)",cr:"حساب العملاء الرقابي",
+    link:"بتقفل دورة الشراء (دفع للمورد) ودورة البيع (تحصيل من العميل) وبتدفع الرواتب.",
+    rel:["ap","ar","hr","commerce"]},
+  fa:{t:"الأصول الثابتة",en:"Fixed Assets",
+    d:"تسجيل الأصول واقتناؤها وإهلاكها واستبعادها، مع دفاتر إهلاك متعددة (محاسبي وضريبي). الاقتناء غالبًا بييجي من فاتورة مورد أو أمر شراء، والإهلاك مصروف دوري بيتحمّل على مراكز التكلفة.",
+    dr:"مصروف الإهلاك (على القسم/مركز التكلفة)",cr:"مجمع إهلاك الأصول الثابتة",
+    link:"بتشتري عن طريق المشتريات والموردين، ومصروف إهلاكها بيأثر على تكلفة الإنتاج والمشاريع.",
+    rel:["ap","procurement","mfg","budget"]},
+  budget:{t:"الموازنات ومحاسبة التكاليف",en:"Budgeting · Cost Accounting",
+    d:"وحدة رقابية: الموازنة بتقارن المخطط بالفعلي وبتقدر تمنع أو تحذّر قبل اعتماد طلب شراء يتجاوز المخصص (Budget Control). ومحاسبة التكاليف بتوزع التكاليف غير المباشرة على مراكز ووحدات التكلفة. ما بترحّلش قيود فعلية، لكنها بتحجز التزامات (Encumbrances).",
+    dr:"حجز موازنة عند اعتماد طلب الشراء (Encumbrance)",cr:"احتياطي موازنة — قيد رقابي مش فعلي",
+    link:"بتتغذى من قيود الـ GL الفعلية، وبتراقب المشتريات والمشاريع قبل ما الصرف يحصل.",
+    rel:["procurement","projects","coa"]},
+  procurement:{t:"المشتريات والتوريد",en:"Procurement & Sourcing",
+    d:"طلبات وأوامر الشراء واتفاقيات الأسعار واختيار الموردين. أمر الشراء نفسه التزام مستقبلي من غير قيد محاسبي؛ التأثير المالي بيبدأ عند الاستلام (في المخزون) والفوترة (في الموردين).",
+    dr:"— لا قيد عند إصدار أمر الشراء",cr:"— القيد يبدأ عند الاستلام والفاتورة",
+    link:"بوابة الدخول لدورة الشراء: بتغذي المخزون والأصول الثابتة والمشاريع، وفاتورتها بتروح للموردين.",
+    rel:["inventory","ap","fa","projects","budget"]},
+  inventory:{t:"المخزون والمستودعات",en:"Inventory Management · Warehouse Management",
+    d:"حركات المخزون وتقييمه (متوسط مرجح، FIFO…) وإدارة المستودعات والمواقع. كل استلام أو صرف ليه قيمة، فالمخزون أصل في الميزانية وحركته بتولّد قيود فورية أو عند إقفال المخزون.",
+    dr:"تكلفة البضاعة المباعة COGS (عند الصرف للبيع)",cr:"حساب المخزون",
+    link:"قلب سلسلة الإمداد: بيستقبل من المشتريات والإنتاج، وبيصرف للمبيعات والإنتاج والمشاريع.",
+    rel:["procurement","sales","mfg","ap","commerce"]},
+  mfg:{t:"التصنيع والإنتاج",en:"Production Control · Master Planning",
+    d:"أوامر الإنتاج وقوائم المكونات (BOM) ومسارات التشغيل وتخطيط الاحتياجات. الخامات والأجور والتكاليف غير المباشرة بتتجمع في أعمال تحت التنفيذ (WIP) لحد ما المنتج التام يدخل المخزون بتكلفته الفعلية.",
+    dr:"أعمال تحت التنفيذ WIP",cr:"مخزون خامات + أجور وتكاليف محمّلة",
+    link:"بيسحب خامات من المخزون، وبيحمّل أجور من الرواتب وإهلاك من الأصول، وبيسلّم منتج تام للمخزون.",
+    rel:["inventory","hr","fa","budget"]},
+  sales:{t:"المبيعات وأوامر البيع",en:"Sales & Marketing",
+    d:"عروض وأوامر البيع والتسعير والخصومات وحجز المخزون. أمر البيع نفسه من غير قيد؛ التأثير المالي بيحصل عند الشحن والفوترة: إيراد ومديونية عميل من ناحية، وتكلفة بضاعة مباعة من ناحية تانية.",
+    dr:"— لا قيد عند إنشاء أمر البيع",cr:"— القيد عند الفوترة في حسابات العملاء",
+    link:"بيبدأ دورة البيع: بيحرّك المخزون، وبيولّد فاتورة في العملاء، وبيتغذى من التجارة والمشاريع.",
+    rel:["inventory","ar","commerce"]},
+  projects:{t:"إدارة المشاريع ومحاسبتها",en:"Project Management & Accounting",
+    d:"مشاريع داخلية واستثمارية ومشاريع عملاء: تكاليف عمالة وخامات ومصروفات بتتجمع على المشروع، وإيراد بيُعترف بيه حسب نسبة الإنجاز أو الفوترة. المشروع هنا بُعد مالي وحساب أعمال تحت التنفيذ في نفس الوقت.",
+    dr:"أعمال تحت التنفيذ / تكلفة مشروع",cr:"الموردون أو الرواتب أو المخزون",
+    link:"بيسحب تكاليف من المشتريات والرواتب والمخزون، وبيفوتر العميل عن طريق حسابات العملاء.",
+    rel:["procurement","hr","inventory","ar","budget"]},
+  hr:{t:"الموارد البشرية والرواتب",en:"Human Resources · Payroll",
+    d:"بيانات الموظفين والوظائف والهيكل التنظيمي (من غير تأثير مالي)، ووحدة الرواتب اللي بتحسب الاستحقاقات والاستقطاعات وترحّل تكلفة العمالة على الأقسام ومراكز التكلفة والمشاريع.",
+    dr:"مصروف الرواتب والأجور (بالأبعاد المالية)",cr:"رواتب مستحقة + استقطاعات وتأمينات",
+    link:"تكلفة العمالة بتتوزع على الإنتاج والمشاريع والأقسام، والصرف الفعلي بيطلع من البنوك.",
+    rel:["cash","mfg","projects","budget"]},
+  commerce:{t:"التجارة ونقاط البيع",en:"Commerce / Retail",
+    d:"قنوات البيع بالتجزئة ونقاط البيع (POS) والمتاجر الإلكترونية. مبيعات اليوم بتتجمع وتترحّل كقيود إيراد ونقدية ومستحقات بطاقات، مع صرف المخزون من متجر أو مستودع.",
+    dr:"النقدية / مستحقات شركات البطاقات",cr:"إيرادات التجزئة + ضريبة القيمة المضافة",
+    link:"بيبيع من المخزون مباشرة، وبيحصّل في البنوك، وبيشارك العملاء والأسعار مع المبيعات.",
+    rel:["inventory","cash","ar","sales"]},
+  tax:{t:"الضرائب",en:"Tax",
+    d:"حساب ضريبة القيمة المضافة والضرائب غير المباشرة على فواتير الموردين والعملاء ونقاط البيع، عبر أكواد ضريبة (Tax Codes) ومجموعات ضريبة، ثم تسويتها وسدادها دوريًا للجهة الضريبية. الضريبة مش إيراد ولا مصروف للشركة: هي أمانة بتتحصل من العميل وبتتخصم منها ضريبة المدخلات.",
+    dr:"ضريبة قيمة مضافة مستردة (على مشترياتنا)",cr:"ضريبة قيمة مضافة مستحقة (على مبيعاتنا)",
+    link:"بتتولد تلقائيًا مع فواتير الموردين والعملاء ونقاط البيع، وبتتسوى وتتدفع من البنوك.",
+    rel:["ap","ar","commerce","cash"]}
+};
+var NAMES = {coa:"شجرة الحسابات والـ GL",ap:"حسابات الموردين",ar:"حسابات العملاء",cash:"النقدية والبنوك",
+  fa:"الأصول الثابتة",budget:"الموازنات والتكاليف",procurement:"المشتريات",inventory:"المخزون والمستودعات",
+  mfg:"التصنيع",sales:"المبيعات",projects:"المشاريع",hr:"الموارد البشرية والرواتب",commerce:"التجارة ونقاط البيع",tax:"الضرائب"};
+
+var ARROOT = document.querySelector('.lang-ar-content');
+var board = document.getElementById('board');
+var wires = document.getElementById('wires');
+var activeId = 'coa';
+
+function el(id){ return ARROOT.querySelector('[data-id="'+id+'"]'); }
+
+function select(id){
+  activeId = id;
+  var d = DATA[id];
+  document.getElementById('p-title').textContent = d.t;
+  document.getElementById('p-en').textContent = d.en;
+  document.getElementById('p-desc').textContent = d.d;
+  document.getElementById('p-dr').textContent = d.dr;
+  document.getElementById('p-cr').textContent = d.cr;
+  document.getElementById('p-link').textContent = d.link;
+  if (typeof renderExtra === 'function') renderExtra(id);
+  var rel = document.getElementById('p-rel');
+  rel.innerHTML = '';
+  d.rel.forEach(function(r){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = NAMES[r];
+    b.addEventListener('click', function(){ select(r); board.scrollIntoView({behavior:'smooth', block:'center'}); });
+    rel.appendChild(b);
+  });
+  ARROOT.querySelectorAll('.node,.center').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-id') === id);
+  });
+  drawWires();
+}
+
+function centerOf(node){
+  var b = board.getBoundingClientRect(), r = node.getBoundingClientRect();
+  return { x: r.left - b.left + r.width/2, y: r.top - b.top + r.height/2 };
+}
+function curve(a, b){
+  var mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+  var dx = b.x - a.x, dy = b.y - a.y;
+  var cx = mx - dy*0.12, cy = my + dx*0.12;
+  return 'M'+a.x+','+a.y+' Q'+cx+','+cy+' '+b.x+','+b.y;
+}
+function drawWires(){
+  if (window.innerWidth <= 960) { wires.innerHTML=''; return; }
+  var b = board.getBoundingClientRect();
+  wires.setAttribute('viewBox', '0 0 ' + b.width + ' ' + b.height);
+  var hub = centerOf(el('coa'));
+  var html = '';
+  ARROOT.querySelectorAll('.node').forEach(function(n){
+    var id = n.getAttribute('data-id');
+    var dim = n.classList.contains('dim');
+    var isActive = id === activeId;
+    var col = getComputedStyle(n).getPropertyValue('--c').trim() || '#2563eb';
+    html += '<path d="'+curve(hub, centerOf(n))+'" fill="none" stroke="'+col+'" stroke-width="'+(isActive?3.2:1.6)+
+      '" stroke-opacity="'+(dim?0.05:(isActive?0.95:0.38))+'" stroke-linecap="round"/>';
+  });
+  if (activeId !== 'coa'){
+    var from = centerOf(el(activeId));
+    DATA[activeId].rel.forEach(function(r){
+      if (r === 'coa') return;
+      var target = el(r);
+      if (!target || target.classList.contains('dim')) return;
+      html += '<path d="'+curve(from, centerOf(target))+'" fill="none" stroke="#f5b921" stroke-width="2.6" '+
+        'stroke-dasharray="7 6" stroke-opacity="0.95" stroke-linecap="round"/>';
+    });
+  }
+  if (typeof flowPathSvg === 'function') html += flowPathSvg();
+  wires.innerHTML = html;
+}
+
+ARROOT.querySelectorAll('.node,.center').forEach(function(n){
+  n.addEventListener('click', function(){ select(n.getAttribute('data-id')); });
+});
+
+ARROOT.querySelectorAll('.filters button').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    ARROOT.querySelectorAll('.filters button').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    btn.setAttribute('aria-pressed','true');
+    var f = btn.getAttribute('data-filter');
+    ARROOT.querySelectorAll('.node').forEach(function(n){
+      n.classList.toggle('dim', f !== 'all' && n.getAttribute('data-impact') !== f);
+    });
+    drawWires();
+  });
+});
+
+var resizeTimer;
+window.addEventListener('resize', function(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(drawWires, 120); });
+window.addEventListener('load', drawWires);
+
+/* ===== Per-module setup path + journal table ===== */
+var EXTRA = {
+  coa:{setup:"General ledger > Chart of accounts > Accounts > Main accounts",
+    note:"وهياكل الحسابات من General ledger > Setup > Ledger، والأبعاد من General ledger > Chart of accounts > Dimensions > Financial dimensions.",
+    rows:[["قيد يومية يدوي","الحساب المختار + الأبعاد","الحساب المقابل + الأبعاد"],
+          ["ترحيل من دفتر فرعي","حساب رقابي (عملاء/موردون)","إيراد أو مصروف مقابل"]]},
+  ap:{setup:"Accounts payable > Setup > Vendor posting profiles",
+    note:"ملف ترحيل المورد بيحدد الحساب الرقابي، وحسابات الاستحقاق والخصومات من Inventory management > Setup > Posting.",
+    rows:[["فاتورة مورد","استحقاق مشتريات + ضريبة مدخلات","الموردون (رقابي)"],
+          ["دفع للمورد","الموردون","البنك"],
+          ["دفعة مقدمة لمورد","دفعات مقدمة للموردين","البنك"]]},
+  ar:{setup:"Accounts receivable > Setup > Customer posting profiles",
+    note:"ملف ترحيل العميل بيحدد الحساب الرقابي وحسابات الفوائد والتحصيل، والإيراد من إعدادات ترحيل المخزون والمبيعات.",
+    rows:[["فاتورة عميل","العملاء (رقابي)","الإيرادات + ضريبة مخرجات"],
+          ["تحصيل من عميل","البنك","العملاء"],
+          ["إعدام دين معدوم","مصروف ديون معدومة","العملاء"]]},
+  cash:{setup:"Cash and bank management > Bank accounts > Bank accounts",
+    note:"كل حساب بنكي مربوط بحساب رئيسي في شجرة الحسابات (Main account) من تبويب إعدادات الحساب البنكي.",
+    rows:[["تحصيل من عميل","البنك","العملاء"],
+          ["دفع لمورد","الموردون","البنك"],
+          ["رسوم بنكية","مصروف رسوم بنكية","البنك"]]},
+  fa:{setup:"Fixed assets > Setup > Fixed asset posting profiles",
+    note:"ملف الترحيل بيحدد حسابات الاقتناء ومجمع الإهلاك ومصروف الإهلاك لكل مجموعة أصول ودفتر إهلاك.",
+    rows:[["اقتناء أصل","الأصول الثابتة (بالتكلفة)","الموردون أو البنك"],
+          ["إهلاك دوري","مصروف الإهلاك","مجمع الإهلاك"],
+          ["بيع/استبعاد أصل","البنك + مجمع الإهلاك","الأصل بالتكلفة ± ربح/خسارة استبعاد"]]},
+  budget:{setup:"Budgeting > Setup > Budget control > Budget control configuration",
+    note:"نماذج الموازنة من Budgeting > Setup > Budget models. الموازنة بتتسجل في دفتر موازنة منفصل، مش في القيود الفعلية للـ GL.",
+    rows:[["اعتماد طلب شراء","حجز موازنة Encumbrance (رقابي)","احتياطي موازنة (رقابي)"],
+          ["تسجيل موازنة سنوية","دفتر الموازنة Budget Ledger","— لا أثر على أرصدة GL الفعلية"]]},
+  procurement:{setup:"Procurement and sourcing > Setup > Procurement and sourcing parameters",
+    note:"أمر الشراء نفسه بلا قيد؛ حسابات الاستلام والاستحقاق بتتظبط من Inventory management > Setup > Posting > Posting (أنواع ترحيل أوامر الشراء).",
+    rows:[["إصدار أمر شراء","— لا قيد","— التزام مستقبلي فقط"],
+          ["استلام بضاعة","المخزون","استحقاق مشتريات GRNI"]]},
+  inventory:{setup:"Inventory management > Setup > Posting > Posting",
+    note:"هنا قلب الترحيل التشغيلي: حسابات المخزون والتكلفة والإيراد والاستحقاق لكل مجموعة أصناف ونوع حركة.",
+    rows:[["استلام من مورد","المخزون","استحقاق مشتريات GRNI"],
+          ["صرف للبيع","تكلفة البضاعة المباعة COGS","المخزون"],
+          ["جرد وتسوية فروق","المخزون أو مصروف تسوية","مصروف/إيراد تسوية مخزون"]]},
+  mfg:{setup:"Production control > Setup > Production posting",
+    note:"ومعاها فئات التكلفة Cost categories للأجور، وحسابات الـ WIP من إعدادات ترحيل المخزون لأنواع حركات الإنتاج.",
+    rows:[["صرف خامات لأمر إنتاج","أعمال تحت التنفيذ WIP","مخزون خامات"],
+          ["تحميل أجور وتكاليف غير مباشرة","أعمال تحت التنفيذ WIP","أجور مستحقة / تكاليف محمّلة"],
+          ["استلام منتج تام","مخزون منتج تام","أعمال تحت التنفيذ WIP"]]},
+  sales:{setup:"Sales and marketing > Setup > Sales and marketing parameters",
+    note:"أمر البيع بلا قيد؛ الإيراد والتكلفة بيترحّلوا عند الفوترة من إعدادات ترحيل المخزون وملف ترحيل العميل في AR.",
+    rows:[["إنشاء أمر بيع","— لا قيد (حجز مخزون فقط)","—"],
+          ["فوترة أمر البيع","العملاء","الإيرادات + ضريبة مخرجات"],
+          ["خروج البضاعة","تكلفة البضاعة المباعة COGS","المخزون"]]},
+  projects:{setup:"Project management and accounting > Setup > Posting > Ledger posting setup",
+    note:"إعداد الترحيل بيختلف حسب نوع المشروع (ثابت/وقت وخامات/استثماري) وفئة التكلفة، وبيحدد حساب الـ WIP والإيراد.",
+    rows:[["تكلفة عمالة على مشروع","أعمال تحت التنفيذ / تكلفة مشروع","رواتب مستحقة"],
+          ["خامات لمشروع","أعمال تحت التنفيذ / تكلفة مشروع","المخزون أو الموردون"],
+          ["فوترة عميل المشروع","العملاء","إيراد مشاريع"]]},
+  hr:{setup:"Payroll > Setup > Earnings > Earning codes",
+    note:"الـ HR نفسه بلا ترحيل؛ أكواد الاستحقاق في Payroll مربوطة بحسابات مصروف وأبعاد مالية، والاستقطاعات بحسابات التزامات.",
+    rows:[["استحقاق رواتب","مصروف الرواتب (بالأبعاد)","رواتب مستحقة"],
+          ["استقطاعات وتأمينات","مصروف الرواتب / حصة الشركة","استقطاعات وتأمينات مستحقة"],
+          ["صرف الرواتب","رواتب مستحقة","البنك"]]},
+  commerce:{setup:"Retail and commerce > Setup > Posting > Posting",
+    note:"إعدادات ترحيل كشوف نقاط البيع (Statements) بتحدد حسابات الإيراد والنقدية ومستحقات البطاقات وفروق الكاشير.",
+    rows:[["بيع نقدي من الكاشير","النقدية (درج الكاشير)","إيرادات تجزئة + ضريبة"],
+          ["بيع ببطاقة","مستحقات شركات البطاقات","إيرادات تجزئة + ضريبة"],
+          ["إيداع وتسوية بنكية","البنك","النقدية / مستحقات البطاقات"]]},
+  tax:{setup:"Tax > Setup > Sales tax > Ledger posting groups",
+    note:"مجموعة الترحيل الضريبي بتربط كل كود ضريبة بحسابات الضريبة المستحقة والمستردة والتسوية، وفترة التسوية من Tax > Setup > Sales tax > Sales tax settlement periods.",
+    rows:[["ضريبة على فاتورة مورد (مدخلات)","ضريبة قيمة مضافة مستردة","الموردون (ضمن إجمالي الفاتورة)"],
+          ["ضريبة على فاتورة عميل (مخرجات)","العملاء (ضمن إجمالي الفاتورة)","ضريبة قيمة مضافة مستحقة"],
+          ["تسوية وسداد الضريبة","ضريبة مستحقة (بعد خصم المستردة)","البنك"]]}
+};
+function renderExtra(id){
+  var x = EXTRA[id]; if(!x) return;
+  document.getElementById('p-setup').textContent = x.setup;
+  document.getElementById('p-setup-note').textContent = x.note;
+  var tb = document.getElementById('p-journal');
+  tb.innerHTML = '';
+  x.rows.forEach(function(r){
+    var tr = document.createElement('tr');
+    var lbl = (typeof LANG !== 'undefined' && LANG === 'en') ? ['Event','Debit','Credit'] : ['الحدث','مدين','دائن'];
+    [[lbl[0],r[0]],[lbl[1],r[1]],[lbl[2],r[2]]].forEach(function(c){
+      var td = document.createElement('td');
+      td.setAttribute('data-l', c[0]); td.textContent = c[1]; tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+/* ===== Five interactive work cycles ===== */
+var FLOWS = [
+ {id:'p2p', name:'من الشراء للدفع P2P', steps:[
+   {t:'طلب شراء ورقابة موازنة', mods:['procurement','budget'],
+    d:'القسم يطلب احتياجه، والنظام يتحقق من وجود مخصص في الموازنة قبل الاعتماد.',
+    j:'لا قيد فعلي — حجز موازنة Encumbrance رقابي فقط.'},
+   {t:'أمر شراء للمورد', mods:['procurement'],
+    d:'الاتفاق على الصنف والكمية والسعر مع المورد. التزام مستقبلي لسه ما بقاش دين.',
+    j:'لا يوجد قيد محاسبي عند إصدار أمر الشراء.'},
+   {t:'استلام البضاعة في المخزن', mods:['inventory','procurement'],
+    d:'البضاعة وصلت ودخلت المخزون، فبقت أصل عندنا وعلينا استحقاق مؤقت للمورد.',
+    j:'مدين: المخزون — دائن: استحقاق مشتريات GRNI.'},
+   {t:'فاتورة المورد والمطابقة الثلاثية', mods:['ap','tax'],
+    d:'مطابقة أمر الشراء + الاستلام + الفاتورة، والاستحقاق المؤقت يتحول لالتزام فعلي شامل ضريبة المدخلات.',
+    j:'مدين: استحقاق المشتريات + ضريبة مدخلات — دائن: الموردون.'},
+   {t:'الدفع من البنك', mods:['cash','ap'],
+    d:'سداد مستحقات المورد في موعد الاستحقاق، وبكده الدورة تقفل.',
+    j:'مدين: الموردون — دائن: البنك.'}]},
+ {id:'o2c', name:'من البيع للتحصيل O2C', steps:[
+   {t:'أمر بيع وحجز مخزون', mods:['sales','inventory'],
+    d:'العميل يطلب، والنظام يحجز الكمية من المخزون ويفحص حد الائتمان قبل التأكيد.',
+    j:'لا قيد — حجز مخزون وفحص ائتمان فقط.'},
+   {t:'الشحن وخروج البضاعة', mods:['inventory','sales'],
+    d:'البضاعة خرجت من المخزن للعميل، فتكلفتها تتحول لمصروف تكلفة بضاعة مباعة.',
+    j:'مدين: تكلفة البضاعة المباعة COGS — دائن: المخزون.'},
+   {t:'فاتورة العميل', mods:['ar','tax'],
+    d:'إثبات الإيراد ومديونية العميل شاملة ضريبة المخرجات.',
+    j:'مدين: العملاء — دائن: الإيرادات + ضريبة مخرجات.'},
+   {t:'التحصيل', mods:['cash','ar'],
+    d:'العميل يدفع نقدًا أو تحويلًا، فمديونيته تقفل والبنك يزيد.',
+    j:'مدين: البنك — دائن: العملاء.'}]},
+ {id:'pos', name:'من الكاشير للبنك', steps:[
+   {t:'بيع من نقطة البيع', mods:['commerce','tax'],
+    d:'الكاشير يبيع ويسجل الدفع نقدًا أو ببطاقة، شاملًا الضريبة، على مدار الوردية.',
+    j:'تتجمع المبيعات في كشف الوردية Statement قبل الترحيل.'},
+   {t:'إغلاق كشف الوردية وترحيله', mods:['commerce','coa'],
+    d:'عند إغلاق الكشف وحسابه وترحيله، مبيعات اليوم كلها تتحول لقيود مجمعة في دفتر الأستاذ.',
+    j:'مدين: نقدية / مستحقات بطاقات — دائن: إيرادات تجزئة + ضريبة.'},
+   {t:'صرف المخزون المباع', mods:['inventory','commerce'],
+    d:'الكميات المباعة تخرج من مخزون المتجر أو المستودع بتكلفتها.',
+    j:'مدين: تكلفة البضاعة المباعة — دائن: المخزون.'},
+   {t:'الإيداع والتسوية البنكية', mods:['cash','commerce'],
+    d:'إيداع النقدية في البنك وتسوية مستحقات البطاقات بعد خصم عمولات شركات الدفع.',
+    j:'مدين: البنك (+ عمولات بطاقات) — دائن: النقدية / مستحقات البطاقات.'}]},
+ {id:'mfgf', name:'من الخامة للمنتج', steps:[
+   {t:'تخطيط الاحتياجات', mods:['mfg','procurement'],
+    d:'التخطيط الرئيسي يقترح أوامر إنتاج وشراء خامات حسب الطلب والمخزون المتاح.',
+    j:'لا قيد — أوامر مخططة مقترحة فقط.'},
+   {t:'صرف الخامات لأمر الإنتاج', mods:['inventory','mfg'],
+    d:'الخامات تخرج من المخزن وتدخل خط الإنتاج، فتتحول لأعمال تحت التنفيذ.',
+    j:'مدين: أعمال تحت التنفيذ WIP — دائن: مخزون خامات.'},
+   {t:'تحميل الأجور والتكاليف غير المباشرة', mods:['hr','mfg','fa'],
+    d:'أجور العمال وإهلاك المعدات وتكاليف التشغيل تتحمّل على أمر الإنتاج.',
+    j:'مدين: أعمال تحت التنفيذ WIP — دائن: أجور مستحقة / تكاليف محمّلة.'},
+   {t:'استلام المنتج التام', mods:['mfg','inventory'],
+    d:'المنتج اكتمل ودخل المخزون بتكلفته الفعلية الكاملة، جاهز للبيع.',
+    j:'مدين: مخزون منتج تام — دائن: أعمال تحت التنفيذ WIP.'},
+   {t:'البيع وإثبات التكلفة', mods:['sales','inventory'],
+    d:'عند بيع المنتج، تكلفته الحقيقية تظهر في قائمة الدخل قصاد إيراده.',
+    j:'مدين: تكلفة البضاعة المباعة — دائن: مخزون منتج تام.'}]},
+ {id:'r2r', name:'من القيد للتقرير', steps:[
+   {t:'حركة في دفتر فرعي', mods:['ap','ar'],
+    d:'فاتورة مورد أو عميل أو حركة مخزون تتسجل بتفاصيلها في وحدتها الفرعية أولًا.',
+    j:'قيد فرعي يترحّل ملخصه لحساب رقابي في دفتر الأستاذ.'},
+   {t:'الترحيل لشجرة الحسابات', mods:['coa'],
+    d:'ملف الترحيل يختار الحساب، وهيكل الحسابات يتحقق من تركيبة الحساب والأبعاد، والقيد يتوازن مدين = دائن.',
+    j:'مدين: حساب رئيسي + أبعاد — دائن: حساب مقابل + أبعاد.'},
+   {t:'تسويات وإقفال الفترة', mods:['coa','fa','tax'],
+    d:'إهلاك الأصول، تسوية الضريبة، استحقاقات ومقدمات، وإقفال المخزون قبل إغلاق الشهر.',
+    j:'قيود تسوية دورية في دفتر الأستاذ العام.'},
+   {t:'مقارنة بالموازنة', mods:['budget','coa'],
+    d:'الفعلي من دفتر الأستاذ يتقارن بالمخطط في الموازنة، والانحرافات تظهر بالأبعاد المالية.',
+    j:'لا قيد — تحليل انحرافات فقط.'},
+   {t:'القوائم والتقارير المالية', mods:['coa'],
+    d:'ميزان مراجعة وقائمة دخل ومركز مالي وتقارير مقطعة بالقسم والمشروع ومركز التكلفة — كلها من مصدر واحد.',
+    j:'الناتج النهائي لكل الدورات السابقة.'}]}
+];
+var flowState = {flow:null, step:0};
+function flowPathSvg(){
+  if(!flowState.flow || window.innerWidth <= 960) return '';
+  var pts = flowState.flow.steps.slice(0, flowState.step+1).map(function(s){ return centerOf(el(s.mods[0])); });
+  var html = '';
+  for(var i=1;i<pts.length;i++){
+    html += '<path d="'+curve(pts[i-1], pts[i])+'" fill="none" stroke="#f5b921" stroke-width="3.6" '+
+      'stroke-dasharray="2 7" stroke-linecap="round" stroke-opacity="0.95"/>';
+  }
+  pts.forEach(function(p, i){
+    html += '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(i===pts.length-1?8:5.5)+'" fill="#f5b921" stroke="#fff" stroke-width="2"/>';
+  });
+  return html;
+}
+function applyFlow(){
+  var box = document.getElementById('flow-step');
+  document.querySelectorAll('#flow-tabs button').forEach(function(b){
+    b.setAttribute('aria-pressed', flowState.flow && b.getAttribute('data-flow')===flowState.flow.id ? 'true':'false');
+  });
+  if(!flowState.flow){
+    box.hidden = true;
+    ARROOT.querySelectorAll('.node,.center').forEach(function(n){ n.classList.remove('flow-hl','flow-dim'); });
+    drawWires(); return;
+  }
+  var f = flowState.flow, s = f.steps[flowState.step];
+  box.hidden = false;
+  document.getElementById('fs-title').textContent = f.name + ' — ' + s.t;
+  document.getElementById('fs-count').textContent = (typeof LANG !== 'undefined' && LANG === 'en')
+    ? 'Step ' + (flowState.step+1) + ' of ' + f.steps.length
+    : 'خطوة ' + (flowState.step+1) + ' من ' + f.steps.length;
+  document.getElementById('fs-bar-fill').style.width = ((flowState.step+1)/f.steps.length*100) + '%';
+  document.getElementById('fs-desc').textContent = s.d;
+  document.getElementById('fs-journal').textContent =
+    ((typeof LANG !== 'undefined' && LANG === 'en') ? 'Accounting effect: ' : 'الأثر المحاسبي: ') + s.j;
+  var mods = document.getElementById('fs-mods'); mods.innerHTML = '';
+  s.mods.forEach(function(m){
+    var b = document.createElement('button'); b.type='button'; b.textContent = NAMES[m];
+    b.addEventListener('click', function(){ select(m); });
+    mods.appendChild(b);
+  });
+  document.getElementById('fs-prev').disabled = flowState.step === 0;
+  document.getElementById('fs-next').disabled = flowState.step === f.steps.length-1;
+  ARROOT.querySelectorAll('.node,.center').forEach(function(n){
+    var on = s.mods.indexOf(n.getAttribute('data-id')) !== -1;
+    n.classList.toggle('flow-hl', on);
+    n.classList.toggle('flow-dim', !on);
+  });
+  select(s.mods[0]);
+}
+(function initFlows(){
+  var tabs = document.getElementById('flow-tabs');
+  tabs.innerHTML = '';
+  FLOWS.forEach(function(f){
+    var b = document.createElement('button');
+    b.type='button'; b.textContent = f.name; b.setAttribute('data-flow', f.id);
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click', function(){
+      flowState.flow = (flowState.flow && flowState.flow.id===f.id) ? null : f;
+      flowState.step = 0; applyFlow();
+    });
+    tabs.appendChild(b);
+  });
+  document.getElementById('fs-prev').addEventListener('click', function(){
+    if(flowState.step>0){ flowState.step--; applyFlow(); }});
+  document.getElementById('fs-next').addEventListener('click', function(){
+    if(flowState.flow && flowState.step<flowState.flow.steps.length-1){ flowState.step++; applyFlow(); }});
+  document.getElementById('fs-close').addEventListener('click', function(){
+    flowState.flow = null; flowState.step = 0; applyFlow(); });
+})();
+
+
+
+/* ===== Bilingual AR / EN toggle ===== */
+var LANG = 'ar';
+var DATA_AR = DATA, NAMES_AR = NAMES, EXTRA_AR = EXTRA, FLOWS_AR = FLOWS;
+
+var NAMES_EN = {coa:"Chart of Accounts & GL",ap:"Accounts Payable",ar:"Accounts Receivable",cash:"Cash & Bank",
+  fa:"Fixed Assets",budget:"Budgeting & Costing",procurement:"Procurement",inventory:"Inventory & Warehouses",
+  mfg:"Manufacturing",sales:"Sales",projects:"Projects",hr:"HR & Payroll",commerce:"Commerce & POS",tax:"Tax"};
+
+var DATA_EN = {
+  coa:{t:"Chart of Accounts + General Ledger",en:"Chart of Accounts · General Ledger",
+    d:"The parent module: it holds the main accounts (assets, liabilities, revenue, expenses), financial dimensions, account structures, currencies and the fiscal calendar. Every other module is a subledger that posts its entries here, and this is where the trial balance and financial statements come from.",
+    dr:"Any account, depending on the transaction",cr:"The offsetting account — the entry must balance",
+    link:"Connected to every module: no financial transaction in the system escapes it.",
+    rel:["ap","ar","cash","inventory","projects"]},
+  ap:{t:"Accounts Payable",en:"Accounts Payable",
+    d:"Vendor invoices, payments and three-way matching (purchase order + receipt + invoice). A subledger: the detail of each vendor lives here, while the total balance appears in one control account in the general ledger.",
+    dr:"Purchase accrual + VAT (input tax)",cr:"Vendor control account",
+    link:"Receives from Procurement and Inventory, pays through Cash & Bank, and charges costs to Projects and Fixed Assets.",
+    rel:["procurement","inventory","cash","fa","projects"]},
+  ar:{t:"Accounts Receivable",en:"Accounts Receivable",
+    d:"Customer invoices, collections, credit limits and overdue collection (Credit & Collections). Like Payables: detail per customer in the subledger, one control balance in the GL.",
+    dr:"Customer control account",cr:"Sales revenue + VAT (output tax)",
+    link:"Receives its invoices from Sales Orders, Projects and Point of Sale; collections land in Cash & Bank.",
+    rel:["sales","projects","commerce","cash"]},
+  cash:{t:"Cash & Bank Management",en:"Cash & Bank Management",
+    d:"Bank accounts, reconciliations, bank statements, checks and transfers. It is the actual entry and exit point for money, so every customer collection, vendor payment and salary passes through it.",
+    dr:"Bank (on collection from a customer)",cr:"Customer control account",
+    link:"Closes the purchasing cycle (paying the vendor) and the sales cycle (collecting from the customer), and pays salaries.",
+    rel:["ap","ar","hr","commerce"]},
+  fa:{t:"Fixed Assets",en:"Fixed Assets",
+    d:"Recording, acquiring, depreciating and disposing of assets, with multiple depreciation books (accounting and tax). Acquisition usually comes from a vendor invoice or purchase order, and depreciation is a recurring expense charged to cost centers.",
+    dr:"Depreciation expense (to the department / cost center)",cr:"Accumulated depreciation",
+    link:"Buys through Procurement and Payables, and its depreciation expense affects Production and Project costs.",
+    rel:["ap","procurement","mfg","budget"]},
+  budget:{t:"Budgeting · Cost Accounting",en:"Budgeting · Cost Accounting",
+    d:"A control module: the budget compares planned vs. actual and can block or warn before a purchase requisition that exceeds the allocation is approved (Budget Control). Cost Accounting allocates indirect costs to cost centers and cost objects. It posts no actual entries, but it reserves commitments (Encumbrances).",
+    dr:"Budget reservation on requisition approval (Encumbrance)",cr:"Budget reserve — a control entry, not an actual one",
+    link:"Fed by actual GL entries, and it watches Procurement and Projects before spending happens.",
+    rel:["procurement","projects","coa"]},
+  procurement:{t:"Procurement & Sourcing",en:"Procurement & Sourcing",
+    d:"Purchase requisitions and orders, price agreements and vendor selection. A purchase order itself is a future commitment with no accounting entry; the financial impact starts at receipt (in Inventory) and invoicing (in Payables).",
+    dr:"— No entry when the purchase order is issued",cr:"— The entry starts at receipt and invoice",
+    link:"The entry gate of the purchasing cycle: it feeds Inventory, Fixed Assets and Projects, and its invoice goes to Payables.",
+    rel:["inventory","ap","fa","projects","budget"]},
+  inventory:{t:"Inventory & Warehouse Management",en:"Inventory Management · Warehouse Management",
+    d:"Inventory movements and valuation (weighted average, FIFO…) and warehouse and location management. Every receipt or issue has a value, so inventory is a balance-sheet asset whose movement generates entries immediately or at inventory close.",
+    dr:"Cost of goods sold COGS (on issue for sale)",cr:"Inventory account",
+    link:"The heart of the supply chain: it receives from Procurement and Production, and issues to Sales, Production and Projects.",
+    rel:["procurement","sales","mfg","ap","commerce"]},
+  mfg:{t:"Production Control",en:"Production Control · Master Planning",
+    d:"Production orders, bills of material (BOM), routes and requirements planning. Raw materials, labor and overhead accumulate in Work in Progress (WIP) until the finished product enters inventory at its actual cost.",
+    dr:"Work in Progress WIP",cr:"Raw material inventory + labor and absorbed costs",
+    link:"Draws materials from Inventory, absorbs labor from Payroll and depreciation from Fixed Assets, and delivers finished goods to Inventory.",
+    rel:["inventory","hr","fa","budget"]},
+  sales:{t:"Sales & Marketing",en:"Sales & Marketing",
+    d:"Sales quotations and orders, pricing, discounts and inventory reservation. A sales order itself has no entry; the financial impact happens at shipment and invoicing: revenue and a customer receivable on one side, cost of goods sold on the other.",
+    dr:"— No entry when the sales order is created",cr:"— The entry happens at invoicing in Accounts Receivable",
+    link:"Starts the sales cycle: it moves Inventory, generates an invoice in Receivables, and is fed by Commerce and Projects.",
+    rel:["inventory","ar","commerce"]},
+  projects:{t:"Project Management & Accounting",en:"Project Management & Accounting",
+    d:"Internal, investment and customer projects: labor, material and expense costs accumulate on the project, and revenue is recognized by percentage of completion or by invoicing. The project here is both a financial dimension and a work-in-progress account.",
+    dr:"Work in progress / project cost",cr:"Payables, Payroll or Inventory",
+    link:"Draws costs from Procurement, Payroll and Inventory, and invoices the customer through Accounts Receivable.",
+    rel:["procurement","hr","inventory","ar","budget"]},
+  hr:{t:"Human Resources · Payroll",en:"Human Resources · Payroll",
+    d:"Employee data, positions and the organizational hierarchy (no financial impact), plus the Payroll module that calculates earnings and deductions and posts labor cost to departments, cost centers and projects.",
+    dr:"Salaries and wages expense (with financial dimensions)",cr:"Salaries payable + deductions and insurance",
+    link:"Labor cost is distributed to Production, Projects and departments, and actual payment goes out through Cash & Bank.",
+    rel:["cash","mfg","projects","budget"]},
+  commerce:{t:"Commerce / Retail",en:"Commerce / Retail",
+    d:"Retail sales channels, point of sale (POS) and e-commerce stores. The day's sales are aggregated and posted as revenue, cash and card-receivable entries, with inventory issued from a store or warehouse.",
+    dr:"Cash / card company receivables",cr:"Retail revenue + VAT",
+    link:"Sells directly from Inventory, collects into Cash & Bank, and shares customers and prices with Sales.",
+    rel:["inventory","cash","ar","sales"]},
+  tax:{t:"Tax",en:"Tax",
+    d:"Calculating VAT and indirect taxes on vendor and customer invoices and point of sale, through tax codes and tax groups, then settling and paying them periodically to the tax authority. Tax is neither revenue nor expense for the company: it is held in trust, collected from the customer, with input tax deducted from it.",
+    dr:"Recoverable VAT (on our purchases)",cr:"VAT payable (on our sales)",
+    link:"Generated automatically with vendor and customer invoices and point of sale, then settled and paid through Cash & Bank.",
+    rel:["ap","ar","commerce","cash"]}
+};
+
+var EXTRA_EN = {
+  coa:{setup:"General ledger > Chart of accounts > Accounts > Main accounts",
+    note:"Account structures are set up under General ledger > Setup > Ledger, and dimensions under General ledger > Chart of accounts > Dimensions > Financial dimensions.",
+    rows:[["Manual journal entry","Chosen account + dimensions","Offsetting account + dimensions"],
+          ["Posting from a subledger","Control account (customers/vendors)","Offsetting revenue or expense"]]},
+  ap:{setup:"Accounts payable > Setup > Vendor posting profiles",
+    note:"The vendor posting profile defines the control account; accrual and discount accounts come from Inventory management > Setup > Posting.",
+    rows:[["Vendor invoice","Purchase accrual + input tax","Payables (control)"],
+          ["Payment to vendor","Payables","Bank"],
+          ["Advance payment to vendor","Vendor prepayments","Bank"]]},
+  ar:{setup:"Accounts receivable > Setup > Customer posting profiles",
+    note:"The customer posting profile defines the control account and interest/collection accounts; revenue comes from inventory and sales posting setup.",
+    rows:[["Customer invoice","Receivables (control)","Revenue + output tax"],
+          ["Collection from customer","Bank","Receivables"],
+          ["Bad debt write-off","Bad debt expense","Receivables"]]},
+  cash:{setup:"Cash and bank management > Bank accounts > Bank accounts",
+    note:"Each bank account is linked to a main account in the chart of accounts from the bank account setup tab.",
+    rows:[["Collection from customer","Bank","Receivables"],
+          ["Payment to vendor","Payables","Bank"],
+          ["Bank charges","Bank charges expense","Bank"]]},
+  fa:{setup:"Fixed assets > Setup > Fixed asset posting profiles",
+    note:"The posting profile defines acquisition, accumulated depreciation and depreciation expense accounts for each asset group and depreciation book.",
+    rows:[["Asset acquisition","Fixed assets (at cost)","Payables or Bank"],
+          ["Periodic depreciation","Depreciation expense","Accumulated depreciation"],
+          ["Asset sale/disposal","Bank + accumulated depreciation","Asset at cost ± gain/loss on disposal"]]},
+  budget:{setup:"Budgeting > Setup > Budget control > Budget control configuration",
+    note:"Budget models are under Budgeting > Setup > Budget models. The budget is recorded in a separate budget ledger, not in actual GL entries.",
+    rows:[["Purchase requisition approval","Budget encumbrance (control)","Budget reserve (control)"],
+          ["Recording the annual budget","Budget ledger","— No effect on actual GL balances"]]},
+  procurement:{setup:"Procurement and sourcing > Setup > Procurement and sourcing parameters",
+    note:"The purchase order itself has no entry; receipt and accrual accounts are configured in Inventory management > Setup > Posting > Posting (purchase order posting types).",
+    rows:[["Issuing a purchase order","— No entry","— Future commitment only"],
+          ["Receiving goods","Inventory","Purchase accrual GRNI"]]},
+  inventory:{setup:"Inventory management > Setup > Posting > Posting",
+    note:"This is the heart of operational posting: inventory, cost, revenue and accrual accounts for each item group and transaction type.",
+    rows:[["Receipt from vendor","Inventory","Purchase accrual GRNI"],
+          ["Issue for sale","Cost of goods sold COGS","Inventory"],
+          ["Stock count and variance adjustment","Inventory or adjustment expense","Inventory adjustment expense/income"]]},
+  mfg:{setup:"Production control > Setup > Production posting",
+    note:"Together with cost categories for labor, and WIP accounts from inventory posting setup for production transaction types.",
+    rows:[["Issuing materials to a production order","Work in Progress WIP","Raw material inventory"],
+          ["Absorbing labor and overhead","Work in Progress WIP","Wages payable / absorbed costs"],
+          ["Receiving finished goods","Finished goods inventory","Work in Progress WIP"]]},
+  sales:{setup:"Sales and marketing > Setup > Sales and marketing parameters",
+    note:"A sales order has no entry; revenue and cost are posted at invoicing from inventory posting setup and the customer posting profile in AR.",
+    rows:[["Creating a sales order","— No entry (inventory reservation only)","—"],
+          ["Invoicing the sales order","Receivables","Revenue + output tax"],
+          ["Goods issue","Cost of goods sold COGS","Inventory"]]},
+  projects:{setup:"Project management and accounting > Setup > Posting > Ledger posting setup",
+    note:"Posting setup differs by project type (fixed-price / time and material / investment) and cost category, and defines the WIP and revenue accounts.",
+    rows:[["Labor cost on a project","Work in progress / project cost","Salaries payable"],
+          ["Materials for a project","Work in progress / project cost","Inventory or Payables"],
+          ["Invoicing the project customer","Receivables","Project revenue"]]},
+  hr:{setup:"Payroll > Setup > Earnings > Earning codes",
+    note:"HR itself posts nothing; earning codes in Payroll are linked to expense accounts and financial dimensions, and deductions to liability accounts.",
+    rows:[["Salary accrual","Salaries expense (with dimensions)","Salaries payable"],
+          ["Deductions and insurance","Salaries expense / company share","Deductions and insurance payable"],
+          ["Paying salaries","Salaries payable","Bank"]]},
+  commerce:{setup:"Retail and commerce > Setup > Posting > Posting",
+    note:"POS statement posting setup defines the revenue, cash, card receivable and cashier difference accounts.",
+    rows:[["Cash sale at the till","Cash (cash drawer)","Retail revenue + tax"],
+          ["Card sale","Card company receivables","Retail revenue + tax"],
+          ["Deposit and bank settlement","Bank","Cash / card receivables"]]},
+  tax:{setup:"Tax > Setup > Sales tax > Ledger posting groups",
+    note:"The tax posting group links each tax code to tax payable, recoverable and settlement accounts; the settlement period is under Tax > Setup > Sales tax > Sales tax settlement periods.",
+    rows:[["Tax on a vendor invoice (input)","Recoverable VAT","Payables (within the invoice total)"],
+          ["Tax on a customer invoice (output)","Receivables (within the invoice total)","VAT payable"],
+          ["Tax settlement and payment","Tax payable (after deducting recoverable tax)","Bank"]]}
+};
+
+var FLOWS_EN = [
+ {id:'p2p', name:'Procure-to-Pay P2P', steps:[
+   {t:'Purchase requisition and budget control', mods:['procurement','budget'],
+    d:'A department requests what it needs, and the system checks that budget funds are available before approval.',
+    j:'No actual entry — a control budget encumbrance only.'},
+   {t:'Purchase order to the vendor', mods:['procurement'],
+    d:'Agreeing the item, quantity and price with the vendor. A future commitment that is not yet a debt.',
+    j:'No accounting entry when the purchase order is issued.'},
+   {t:'Receiving the goods into the warehouse', mods:['inventory','procurement'],
+    d:'The goods arrived and entered inventory, so they became an asset we own, with a temporary accrual owed to the vendor.',
+    j:'Debit: Inventory — Credit: Purchase accrual GRNI.'},
+   {t:'Vendor invoice and three-way match', mods:['ap','tax'],
+    d:'Matching purchase order + receipt + invoice; the temporary accrual becomes an actual liability including input tax.',
+    j:'Debit: Purchase accrual + input tax — Credit: Payables.'},
+   {t:'Payment from the bank', mods:['cash','ap'],
+    d:'Paying the vendor on the due date, which closes the cycle.',
+    j:'Debit: Payables — Credit: Bank.'}]},
+ {id:'o2c', name:'Order-to-Cash O2C', steps:[
+   {t:'Sales order and inventory reservation', mods:['sales','inventory'],
+    d:'The customer orders, and the system reserves the quantity from inventory and checks the credit limit before confirmation.',
+    j:'No entry — inventory reservation and credit check only.'},
+   {t:'Shipment and goods issue', mods:['inventory','sales'],
+    d:'The goods left the warehouse to the customer, so their cost becomes cost of goods sold expense.',
+    j:'Debit: Cost of goods sold COGS — Credit: Inventory.'},
+   {t:'Customer invoice', mods:['ar','tax'],
+    d:'Recognizing revenue and the customer receivable, including output tax.',
+    j:'Debit: Receivables — Credit: Revenue + output tax.'},
+   {t:'Collection', mods:['cash','ar'],
+    d:'The customer pays in cash or by transfer, so the receivable closes and the bank increases.',
+    j:'Debit: Bank — Credit: Receivables.'}]},
+ {id:'pos', name:'From POS to Bank', steps:[
+   {t:'Sale at the point of sale', mods:['commerce','tax'],
+    d:'The cashier sells and records payment in cash or by card, including tax, throughout the shift.',
+    j:'Sales accumulate in the shift statement before posting.'},
+   {t:'Closing and posting the shift statement', mods:['commerce','coa'],
+    d:'When the statement is closed, calculated and posted, the whole day\u2019s sales become aggregated entries in the general ledger.',
+    j:'Debit: Cash / card receivables — Credit: Retail revenue + tax.'},
+   {t:'Issuing the sold inventory', mods:['inventory','commerce'],
+    d:'The quantities sold leave store or warehouse inventory at their cost.',
+    j:'Debit: Cost of goods sold — Credit: Inventory.'},
+   {t:'Deposit and bank settlement', mods:['cash','commerce'],
+    d:'Depositing cash in the bank and settling card receivables after payment company commissions.',
+    j:'Debit: Bank (+ card commissions) — Credit: Cash / card receivables.'}]},
+ {id:'mfgf', name:'From Raw Material to Product', steps:[
+   {t:'Requirements planning', mods:['mfg','procurement'],
+    d:'Master planning proposes production orders and material purchases based on demand and available inventory.',
+    j:'No entry — proposed planned orders only.'},
+   {t:'Issuing materials to the production order', mods:['inventory','mfg'],
+    d:'Materials leave the warehouse and enter the production line, becoming work in progress.',
+    j:'Debit: Work in Progress WIP — Credit: Raw material inventory.'},
+   {t:'Absorbing labor and overhead', mods:['hr','mfg','fa'],
+    d:'Worker wages, equipment depreciation and operating costs are charged to the production order.',
+    j:'Debit: Work in Progress WIP — Credit: Wages payable / absorbed costs.'},
+   {t:'Receiving the finished product', mods:['mfg','inventory'],
+    d:'The product is complete and enters inventory at its full actual cost, ready for sale.',
+    j:'Debit: Finished goods inventory — Credit: Work in Progress WIP.'},
+   {t:'Sale and cost recognition', mods:['sales','inventory'],
+    d:'When the product is sold, its true cost appears in the income statement against its revenue.',
+    j:'Debit: Cost of goods sold — Credit: Finished goods inventory.'}]},
+ {id:'r2r', name:'Record-to-Report R2R', steps:[
+   {t:'A transaction in a subledger', mods:['ap','ar'],
+    d:'A vendor or customer invoice or an inventory movement is first recorded in detail in its own module.',
+    j:'A subledger entry whose summary posts to a control account in the general ledger.'},
+   {t:'Posting to the Chart of Accounts', mods:['coa'],
+    d:'The posting profile chooses the account, the account structure validates the account and dimension combination, and the entry balances debit = credit.',
+    j:'Debit: Main account + dimensions — Credit: Offsetting account + dimensions.'},
+   {t:'Adjustments and period close', mods:['coa','fa','tax'],
+    d:'Asset depreciation, tax settlement, accruals and prepayments, and inventory close before month-end closing.',
+    j:'Periodic adjustment entries in the general ledger.'},
+   {t:'Comparison with the budget', mods:['budget','coa'],
+    d:'Actuals from the general ledger are compared with the budget plan, and variances appear by financial dimension.',
+    j:'No entry — variance analysis only.'},
+   {t:'Financial statements and reports', mods:['coa'],
+    d:'Trial balance, income statement, balance sheet and reports sliced by department, project and cost center — all from one source.',
+    j:'The final output of all the previous cycles.'}]}
+];
+
+/* Static text translations, keyed by the normalized Arabic text node */
+var EN_TEXT = {
+"إعداد: شادي عامر":"By: Shady Amer",
+"خريطة وحدات":"The",
+"… وازاي شجرة الحسابات بتربطها كلها":" module map… and how the Chart of Accounts connects them all",
+"كل وحدة بتشتغل في عالمها: مشتريات، مخزون، مبيعات، مشاريع. لكن لحظة ما الحركة يبقى ليها":"Each module works in its own world: procurement, inventory, sales, projects. But the moment a transaction has a",
+"تأثير مالي":"financial impact",
+"، كل الطرق بتؤدي لمكان واحد:":", every road leads to one place:",
+"شجرة الحسابات (Chart of Accounts)":"the Chart of Accounts",
+"ودفتر الأستاذ العام (General Ledger). دوس على أي وحدة عشان تشوف دورها وقيدها المحاسبي وعلاقتها بباقي الوحدات.":"and the General Ledger. Tap any module to see its role, its journal entry, and how it connects to the other modules.",
+"المالية الأساسية":"Core Finance",
+"سلسلة الإمداد والتشغيل":"Supply Chain & Operations",
+"الإيرادات والمشاريع":"Revenue & Projects",
+"الأفراد والخدمات":"People & Services",
+"الرقابة والتخطيط":"Control & Planning",
+"أولًا: يعني إيه ERP أصلًا؟":"First: what is an ERP, anyway?",
+"تخيّل الشركة مدينة، وكل قسم فيها حيّ بيشتغل بطريقته: المشتريات تشتري، المخازن تستلم، المصنع ينتج، المبيعات تبيع، والموارد البشرية تدفع رواتب. الـ":"Imagine the company as a city, and each department a neighborhood working its own way: Procurement buys, warehouses receive, the factory produces, Sales sells, and HR pays salaries. An",
+"ERP برنامج إداري شامل":"ERP is a comprehensive management system",
+"يدير الشركة كلها كنظام واحد، فكل عملية تحصل في أي قسم تنعكس فورًا على باقي الأقسام.":"that runs the whole company as one system, so every transaction in any department is reflected immediately in the others.",
+"الجزء المحاسبي فيه مهم جدًا":"Its accounting part is very important",
+"لأنه بيربط كل عملية بأثرها المالي في شجرة الحسابات — لكنه":"because it links every transaction to its financial effect in the Chart of Accounts — but it is",
+"ليس الجزء الوحيد":"not the only part",
+"، وده موضوع الخريطة اللي تحت.":", and that is what the map below is about.",
+"وفيه كمان جوانب إدارية وتشغيلية غير مالية:":"It also includes non-financial management and operational aspects:",
+"الموافقات وسير العمل Workflow":"Approvals & Workflow",
+"إدارة الجودة":"Quality Management",
+"صيانة الأصول":"Asset Maintenance",
+"تخطيط الإنتاج والاحتياجات":"Production & Requirements Planning",
+"الحضور وتقييم الموظفين":"Attendance & Employee Appraisal",
+"إدارة المستندات":"Document Management",
+"إدارة المستودعات والشحن":"Warehouse & Shipping Management",
+"خدمة العملاء":"Customer Service",
+"كل الوحدات":"All modules",
+"تأثير مالي مباشر":"Direct financial impact",
+"يغذّي المالية":"Feeds Finance",
+"رقابة وتخطيط":"Control & planning",
+"الخطوط الذهبية = علاقات الوحدة المختارة بباقي الوحدات":"Gold lines = the selected module\u2019s connections to the other modules",
+"امشِ دورة شغل كاملة على الخريطة، خطوة خطوة":"Walk a complete business cycle on the map, step by step",
+"اختار دورة، وهنبرز الموديولات المشاركة ومسارها الذهبي على الخريطة تحت":"Pick a cycle and we will highlight the participating modules and their gold path on the map below",
+"◀ الخطوة السابقة":"◀ Previous step",
+"الخطوة التالية ▶":"Next step ▶",
+"إنهاء الدورة":"End cycle",
+"شجرة الحسابات + دفتر الأستاذ":"Chart of Accounts + General Ledger",
+"القلب المالي للنظام: كل قيد من أي وحدة لازم يعدّي من هنا قبل ما يظهر في ميزان المراجعة والقوائم المالية.":"The financial heart of the system: every entry from any module must pass through here before it appears in the trial balance and financial statements.",
+"حساب رئيسي":"Main Account",
+"أبعاد مالية":"Financial Dimensions",
+"قيد محاسبي":"Journal Entry",
+"الموازنات والتكاليف":"Budgeting & Costing",
+"رقابة قبل الصرف":"Control before spending",
+"الضرائب":"Tax",
+"حسابات العملاء":"Accounts Receivable",
+"الأصول الثابتة":"Fixed Assets",
+"التجارة ونقاط البيع":"Commerce & Point of Sale",
+"إدارة المشاريع ومحاسبتها":"Project Management & Accounting",
+"المبيعات وأوامر البيع":"Sales & Sales Orders",
+"يغذّي العملاء والمخزون":"Feeds Receivables & Inventory",
+"الموارد البشرية والرواتب":"Human Resources & Payroll",
+"يغذّي المصروفات":"Feeds Expenses",
+"التصنيع والإنتاج":"Manufacturing & Production",
+"المخزون والمستودعات":"Inventory & Warehouses",
+"المشتريات والتوريد":"Procurement & Sourcing",
+"يغذّي الموردين والمخزون":"Feeds Payables & Inventory",
+"النقدية والبنوك":"Cash & Bank",
+"حسابات الموردين":"Accounts Payable",
+"مثال على القيد المحاسبي":"Example journal entry",
+"من حـ/ مدين · Debit":"Debit",
+"إلى حـ/ دائن · Credit":"Credit",
+"بيتصل بمين؟":"Connects to",
+"مسار إعداد الترحيل في D365":"Posting setup path in D365",
+"جدول القيود الأساسية":"Core journal entries",
+"الحدث":"Event",
+"مدين Debit":"Debit",
+"دائن Credit":"Credit",
+"إزاي شجرة الحسابات بتربط الوحدات فعليًا؟":"How does the Chart of Accounts actually connect the modules?",
+"المستخدم التشغيلي ما بيكتبش قيود بإيده. النظام بيترجم كل حركة تشغيلية لقيد محاسبي تلقائيًا في خمس خطوات:":"The operational user never writes entries by hand. The system translates every operational transaction into a journal entry automatically, in five steps:",
+"حركة تشغيلية":"Operational transaction",
+"استلام بضاعة، فاتورة بيع، صرف راتب، إهلاك أصل… في الوحدة صاحبة الحركة.":"Receiving goods, a sales invoice, paying a salary, depreciating an asset… in the module that owns the transaction.",
+"ملف الترحيل":"Posting Profile",
+"بيحدد الحساب المقابل: حساب المورد، المخزون، الإيراد…":"determines the offsetting account: the vendor account, inventory, revenue…",
+"هيكل الحسابات":"Account Structure",
+"بيتأكد إن تركيبة الحساب الرئيسي + الأبعاد المالية مسموح بيها.":"checks that the combination of main account + financial dimensions is allowed.",
+"قيد في دفتر الأستاذ":"General ledger entry",
+"يتولّد":"A",
+"متوازن مدين = دائن، ويرحَّل من الدفتر الفرعي (":"is generated, balanced debit = credit, and posted from the subledger (",
+") إلى الـ GL.":") to the GL.",
+"تقارير مالية":"Financial reports",
+"ميزان مراجعة وقوائم مالية وتحليلات بالأبعاد، كلها من مصدر واحد متسق.":"Trial balance, financial statements and dimension analytics, all from one consistent source.",
+"الأبعاد المالية":"Financial Dimensions",
+"— البُعد التحليلي اللي بيتلزق على كل قيد:":"— the analytical tag attached to every journal entry:",
+"القسم Department":"Department",
+"مركز التكلفة Cost Center":"Cost Center",
+"وحدة الأعمال Business Unit":"Business Unit",
+"المشروع Project":"Project",
+"الفرع / الموقع":"Branch / Location",
+"المنتج أو خط الإنتاج":"Product or Production Line",
+"يعني الحساب الرئيسي بيقول «صرفنا على إيه؟» (رواتب، إهلاك، تكلفة بضاعة)، والأبعاد بتقول «لمين وفين؟» — وبكده نفس شجرة الحسابات بتخدم كل الوحدات وتطلع تقارير مقطعة بأي بُعد من غير ما نضاعف الحسابات.":"In other words, the main account says \u201Cwhat did we spend on?\u201D (salaries, depreciation, cost of goods), and the dimensions say \u201Cfor whom and where?\u201D — so the same Chart of Accounts serves every module and produces reports sliced by any dimension without multiplying accounts.",
+"حكاية كرسي واحد: من الشراء إلى الربح":"The story of one chair: from purchase to profit",
+"مثال واحد بسيط بالدينار الكويتي بيجمع كل اللي فات: اشترينا كرسي بـ":"One simple example in Kuwaiti dinars brings it all together: we bought a chair for",
+"60 د.ك":"KWD 60",
+"وبعناه بـ":"and sold it for",
+"100 د.ك":"KWD 100",
+". تابع القيد في كل خطوة — الأرقام من غير ضريبة للتبسيط.":". Follow the journal entry at each step — figures exclude tax, for simplicity.",
+"أمر شراء الكرسي":"Purchase order for the chair",
+"المشتريات Procurement":"Procurement",
+"اتفقنا مع المورد على السعر. لسه ما استلمناش حاجة، فده التزام مستقبلي بس — ويمكن حجز موازنة لو الرقابة مفعّلة.":"We agreed the price with the vendor. We have not received anything yet, so this is only a future commitment — possibly with a budget reservation if budget control is enabled.",
+"لا يوجد قيد محاسبي بعد":"No accounting entry yet",
+"استلام الكرسي في المخزن":"Receiving the chair into the warehouse",
+"المخزون Inventory":"Inventory",
+"الكرسي بقى أصل عندنا في المخزون، وفي المقابل علينا استحقاق مؤقت للمورد لحد ما تيجي فاتورته.":"The chair became an asset in our inventory, and in return we owe the vendor a temporary accrual until his invoice arrives.",
+"مدين":"Debit",
+"المخزون 60":"Inventory 60",
+"دائن":"Credit",
+"استحقاق مشتريات (GRNI) 60":"Purchase accrual (GRNI) 60",
+"فاتورة المورد":"Vendor invoice",
+"حسابات الموردين AP":"Accounts Payable (AP)",
+"وصلت الفاتورة وطابقناها مع أمر الشراء والاستلام، فالاستحقاق المؤقت اتحوّل لالتزام فعلي باسم المورد.":"The invoice arrived and we matched it with the purchase order and receipt, so the temporary accrual became an actual liability in the vendor\u2019s name.",
+"استحقاق المشتريات 60":"Purchase accrual 60",
+"الموردون 60":"Payables 60",
+"الدفع للمورد":"Paying the vendor",
+"النقدية والبنوك Cash & Bank":"Cash & Bank",
+"حوّلنا الفلوس من البنك، فالالتزام اتقفل ورصيد البنك نقص بنفس القيمة.":"We transferred the money from the bank, so the liability closed and the bank balance fell by the same amount.",
+"البنك 60":"Bank 60",
+"بيع الكرسي للعميل":"Selling the chair to the customer",
+"المبيعات + العملاء + المخزون":"Sales + Receivables + Inventory",
+"قيدان في نفس اللحظة: إثبات الإيراد ومديونية العميل، وإثبات تكلفة الكرسي وخروجه من المخزون.":"Two entries at the same moment: recognizing revenue and the customer receivable, and recognizing the chair\u2019s cost and its exit from inventory.",
+"العملاء 100":"Receivables 100",
+"الإيرادات 100":"Revenue 100",
+"تكلفة البضاعة المباعة 60":"Cost of goods sold 60",
+"تحصيل الفلوس من العميل":"Collecting the money from the customer",
+"العميل دفع، فمديونيته اتقفلت ورصيد البنك زاد. كده دورة الكرسي اكتملت من الشراء للتحصيل.":"The customer paid, so his receivable closed and the bank balance rose. The chair\u2019s cycle is now complete, from purchase to collection.",
+"البنك 100":"Bank 100",
+"إيراد":"Revenue",
+"− تكلفة":"− Cost",
+"= ربح إجمالي":"= Gross profit",
+"40 د.ك":"KWD 40",
+"تنبيه: أسماء الحسابات وأرقامها تختلف من شركة لأخرى حسب تصميم شجرة الحسابات وملفات الترحيل عندها — الثابت هو منطق المدين والدائن، مش الاسم.":"Note: account names and numbers differ from one company to another depending on their Chart of Accounts design and posting profiles — what stays constant is the debit and credit logic, not the name.",
+"مصفوفة الترحيل: كل حدث وقيدُه":"Posting matrix: every event and its entry",
+"أشهر الأحداث اللي ليها تأثير مالي مباشر، وازاي بتترجم لمدين ودائن في شجرة الحسابات.":"The most common events with a direct financial impact, and how they translate into debit and credit in the Chart of Accounts.",
+"الوحدة صاحبة الحركة":"Owning module",
+"القيد المحاسبي":"Journal entry",
+"استلام بضاعة من مورد":"Receiving goods from a vendor",
+"المخزون / المشتريات":"Inventory / Procurement",
+"المخزون":"Inventory",
+"استحقاق مشتريات (GRNI)":"Purchase accrual (GRNI)",
+"فاتورة مورد":"Vendor invoice",
+"استحقاق المشتريات + ضريبة مدخلات":"Purchase accrual + input tax",
+"الموردون":"Payables",
+"دفع للمورد":"Payment to vendor",
+"البنك":"Bank",
+"فاتورة بيع لعميل":"Sales invoice to a customer",
+"حسابات العملاء AR":"Accounts Receivable (AR)",
+"العملاء":"Receivables",
+"الإيرادات + ضريبة مخرجات":"Revenue + output tax",
+"خروج بضاعة مباعة":"Goods sold issued",
+"تكلفة البضاعة المباعة COGS":"Cost of goods sold COGS",
+"إهلاك أصل ثابت":"Fixed asset depreciation",
+"مصروف الإهلاك":"Depreciation expense",
+"مجمع الإهلاك":"Accumulated depreciation",
+"استحقاق رواتب":"Salary accrual",
+"الرواتب Payroll":"Payroll",
+"مصروف الرواتب":"Salaries expense",
+"رواتب مستحقة واستقطاعات":"Salaries payable and deductions",
+"تكلفة على مشروع":"Cost charged to a project",
+"المشاريع":"Projects",
+"أعمال تحت التنفيذ / تكلفة مشروع":"Work in progress / project cost",
+"الموردون أو الرواتب":"Payables or Payroll",
+"بيع من نقطة بيع":"Point-of-sale sale",
+"التجارة Commerce":"Commerce",
+"النقدية / مستحقات بطاقات":"Cash / card receivables",
+"إيرادات التجزئة + الضريبة":"Retail revenue + tax",
+"ضريبة مدخلات على فاتورة مورد":"Input tax on a vendor invoice",
+"الضرائب Tax":"Tax",
+"ضريبة قيمة مضافة مستردة":"Recoverable VAT",
+"تسوية وسداد الضريبة":"Tax settlement and payment",
+"ضريبة مستحقة (بعد خصم المستردة)":"Tax payable (after deducting recoverable tax)",
+"وباقي منظومة Dynamics 365؟":"And the rest of the Dynamics 365 ecosystem?",
+"دي تطبيقات بتشتغل جنب Finance & Operations وبتتكامل معاها (غالبًا عبر Dataverse وDual-write)، لكنها ما بترحّلش قيود مباشرة في شجرة الحسابات — تأثيرها المالي بيظهر لما الحركة توصل لوحدة مالية.":"These apps work alongside Finance & Operations and integrate with it (usually through Dataverse and Dual-write), but they post no entries directly to the Chart of Accounts — their financial effect appears when the transaction reaches a finance module.",
+"المبيعات وخدمة العملاء":"Sales & Customer Service",
+"إدارة الفرص والعروض والحالات. العرض اللي بيتحول لأمر بيع هو اللي بيبدأ دورة الإيراد في الـ F&O.":"Managing opportunities, quotes and cases. The quote that turns into a sales order is what starts the revenue cycle in F&O.",
+"الخدمات الميدانية":"Field Service",
+"أوامر شغل وزيارات فنيين وقطع غيار — التكلفة والفوترة بتتولد في المشاريع أو المبيعات.":"Work orders, technician visits and spare parts — cost and invoicing are generated in Projects or Sales.",
+"التسويق وبيانات العملاء":"Marketing & Customer Data",
+"حملات ورحلات عميل وشرائح — تأثيرها مالي غير مباشر عبر زيادة المبيعات، من غير قيود.":"Campaigns, customer journeys and segments — an indirect financial effect through higher sales, with no entries.",
+"إدارة المشاريع الحديثة":"Modern Project Management",
+"تخطيط موارد المشاريع والفوترة، وبتتكامل مع محاسبة المشاريع في الـ Finance للاعتراف بالإيراد والتكلفة.":"Project resource planning and invoicing, integrating with project accounting in Finance for revenue and cost recognition.",
+"موديولات بلا قيد مباشر… لكنها بتقرر القيد هيقع فين":"Modules with no direct entry… but they decide where the entry lands",
+"دي وحدات ما بترحّلش قيود بنفسها، لكن إعداداتها وبياناتها هي اللي بتحدد الحساب والأبعاد اللي هيقع عليها قيد الموديولات المالية — فغلطة فيها بتظهر في الحسابات حتى لو المحاسب ما لمسهاش.":"These modules post no entries themselves, but their setup and data determine the account and dimensions on which the finance modules\u2019 entries land — so a mistake in them shows up in the accounts even if the accountant never touched them.",
+"إدارة معلومات المنتجات":"Product Information Management",
+"تعريف الأصناف ومجموعات الأصناف (Item Groups) ومجموعات النماذج (Item Model Groups). مجموعة الصنف هي اللي بتربط الصنف بحسابات المخزون والتكلفة والإيراد في إعدادات الترحيل، فتصنيف صنف غلط = قيد على حساب غلط.":"Defining products, item groups and item model groups. The item group is what links a product to its inventory, cost and revenue accounts in posting setup, so classifying a product wrongly means an entry on the wrong account.",
+"إدارة المستودعات":"Warehouse Management",
+"المواقع ومناطق التخزين وتوجيهات الموقع (Location Directives) وأعمال الاستلام والصرف (Work). الـ WMS بينظّم الحركة فعليًا، لكن القيد المحاسبي بيطلع من حركات المخزون في Inventory Management — مش من الـ WMS نفسه.":"Locations, storage zones, location directives and receiving/picking work. WMS organizes the physical movement, but the accounting entry comes from inventory transactions in Inventory Management — not from WMS itself.",
+"التخطيط الرئيسي":"Master Planning",
+"حساب الاحتياجات واقتراح أوامر شراء وإنتاج مخططة (Planned Orders). الأمر المخطط اقتراح بس ومن غير أي قيد؛ التأثير المالي بيبدأ بس لما يتأكد (Firming) ويتحول لأمر شراء أو إنتاج فعلي.":"Calculating requirements and proposing planned purchase and production orders. A planned order is only a proposal with no entry; the financial impact starts only when it is firmed into an actual purchase or production order.",
+"الموارد البشرية":"Human Resources",
+"بيانات الموظفين والوظائف والهيكل التنظيمي والأقسام. الـ HR نفسه من غير قيود، لكنه بيغذّي الأبعاد المالية (القسم ومركز التكلفة) وبيانات الموظف اللي وحدة الرواتب Payroll بتحسب وترحّل على أساسها.":"Employee data, positions, the organizational hierarchy and departments. HR itself has no entries, but it feeds the financial dimensions (department and cost center) and the employee data on which Payroll calculates and posts.",
+"إدارة المنظمة":"Organization Administration",
+"الكيانات القانونية (Legal Entities) ووحدات التشغيل والتسلسلات الهرمية. هي اللي بتحدد «القيد ده يخص أي شركة وأي فرع»، وبتغذّي الأبعاد المالية اللي بتتلزق على كل قيد في النظام.":"Legal entities, operating units and hierarchies. It determines \u201Cwhich company and which branch this entry belongs to\u201D, and feeds the financial dimensions attached to every entry in the system.",
+"الموازنات — حالة خاصة":"Budgeting — a special case",
+"تدقيق مهم: الموازنة مش «بلا أثر» ولا هي قيد فعلي في دفتر الأستاذ. ليها سجل موازنة (Budget Register) ودفتر موازنة منفصل عن القيود الفعلية، ورقابة الموازنة (Budget Control) بتحجز التزامات (Encumbrances) عند اعتماد طلب الشراء وتقدر تمنع الصرف قبل ما يحصل — لكنها ما بتغيّرش أرصدة الـ GL الفعلية.":"An important nuance: the budget is neither \u201Cwithout effect\u201D nor an actual general ledger entry. It has a budget register and a budget ledger separate from actual entries, and Budget Control reserves encumbrances when a purchase requisition is approved and can prevent spending before it happens — but it does not change actual GL balances.",
+"قاموس مصطلحات صغير":"A small glossary",
+"ثمانية مصطلحات لو فهمتهم، هتفهم ٩٠٪ من كلام أي مشروع D365.":"Eight terms that, once you understand them, will let you follow 90% of any D365 project conversation.",
+"نظام تخطيط موارد الشركة":"Enterprise Resource Planning",
+"برنامج إداري شامل يربط أقسام الشركة كلها في نظام واحد، بدل ما كل قسم يشتغل بملفاته لوحده.":"A comprehensive management system that connects all company departments in one system, instead of each department working with its own files.",
+"الكيان القانوني":"Legal Entity",
+"الشركة المسجلة قانونيًا داخل النظام؛ ليها دفتر أستاذ وقوائم مالية مستقلة، وممكن تشارك شجرة الحسابات مع كيانات أخرى أو تستخدم شجرة مختلفة حسب التصميم.":"The legally registered company inside the system; it has its own general ledger and financial statements, and may share the Chart of Accounts with other entities or use a different one, depending on the design.",
+"الحساب الرئيسي":"Main Account",
+"رقم واسم الحساب في شجرة الحسابات (مثل 110100 البنك)، وبيجاوب على سؤال: صرفنا أو كسبنا في إيه؟":"The account number and name in the Chart of Accounts (e.g. 110100 Bank); it answers the question: what did we spend or earn on?",
+"وسوم تحليلية بتتلزق على القيد (قسم، مركز تكلفة، مشروع) وبتجاوب: لمين وفين؟ من غير ما نضاعف الحسابات.":"Analytical tags attached to the entry (department, cost center, project) that answer: for whom and where? — without multiplying accounts.",
+"الإعداد اللي بيقول للنظام: الحركة دي تترحّل على أي حساب؟ هو المترجم بين التشغيل والمحاسبة.":"The setup that tells the system which account a transaction posts to. It is the translator between operations and accounting.",
+"اليومية / القيد":"Journal / Voucher",
+"اليومية حاوية إدخال القيود، والقيد (Voucher) هو المستند المحاسبي المرحّل فعليًا برقم فريد.":"The journal is the container for entering entries, and the voucher is the accounting document actually posted, with a unique number.",
+"مدين / دائن":"Debit / Credit",
+"طرفا كل قيد محاسبي، ولازم يتساووا دائمًا. المدين يزوّد الأصول والمصروفات، والدائن يزوّد الالتزامات والإيرادات.":"The two sides of every journal entry, which must always be equal. Debit increases assets and expenses; credit increases liabilities and revenue.",
+"الدفتر الفرعي":"Subledger",
+"تفاصيل كل عميل أو مورد أو أصل في وحدته، وملخصها بيظهر في حساب رقابي واحد في دفتر الأستاذ العام.":"The detail of each customer, vendor or asset in its own module, summarized in one control account in the general ledger.",
+"الخلاصة:":"In short:",
+"الوحدات التشغيلية بتوصف «إيه اللي حصل» في الواقع، وشجرة الحسابات بتترجمه لـ«إيه أثره المالي». عشان كده تصميم شجرة الحسابات والأبعاد المالية وملفات الترحيل هو أهم قرار في أي مشروع D365 — لأنه بيحدد شكل كل قيد وتقرير هيطلع من النظام بعد كده.":"Operational modules describe \u201Cwhat happened\u201D in reality, and the Chart of Accounts translates it into \u201Cwhat its financial effect is\u201D. That is why designing the Chart of Accounts, financial dimensions and posting profiles is the most important decision in any D365 project — it determines the shape of every entry and report the system will produce afterwards.",
+"— التسميات والوحدات حسب Microsoft Dynamics 365 Finance & Operations — قد تختلف الحزم والتراخيص حسب إصدار الشركة وطبيعة نشاطها. Dynamics 365 Business Central منتج منفصل للشركات الصغيرة والمتوسطة.":"— Names and modules per Microsoft Dynamics 365 Finance & Operations — packages and licensing may differ by company edition and industry. Dynamics 365 Business Central is a separate product for small and mid-sized companies."
+};
+var EN_ATTR = {
+"تصفية حسب التأثير المالي":"Filter by financial impact",
+"اختيار دورة الشغل":"Choose a business cycle",
+"الحدث":"Event","الوحدة":"Module","القيد":"Entry"
+};
+var DYNAMIC_IDS = { 'p-title':1,'p-en':1,'p-desc':1,'p-dr':1,'p-cr':1,'p-link':1,'p-rel':1,
+  'p-setup':1,'p-setup-note':1,'p-journal':1,'flow-tabs':1,'fs-title':1,'fs-count':1,
+  'fs-desc':1,'fs-journal':1,'fs-mods':1 };
+var origText = new WeakMap(), origAttr = new WeakMap();
+function isDynamic(node){
+  var el = node.parentElement;
+  while(el){
+    if(el.id && DYNAMIC_IDS[el.id]) return true;
+    if(el.classList && (el.classList.contains('langbar') || el.classList.contains('lang-en-content'))) return true;
+    el = el.parentElement;
+  }
+  return false;
+}
+function translateStatic(toEn){
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  var nodes = [], n;
+  while((n = walker.nextNode())) nodes.push(n);
+  nodes.forEach(function(node){
+    if(isDynamic(node)) return;
+    if(!origText.has(node)) origText.set(node, node.nodeValue);
+    var orig = origText.get(node);
+    if(!toEn){ node.nodeValue = orig; return; }
+    var key = orig.replace(/\s+/g,' ').trim();
+    if(key && EN_TEXT[key]){
+      var lead = (orig.match(/^\s*/) || [''])[0], tail = (orig.match(/\s*$/) || [''])[0];
+      node.nodeValue = lead + EN_TEXT[key] + tail;
+    }
+  });
+  document.querySelectorAll('[aria-label],[data-l]').forEach(function(el){
+    if(el.closest && el.closest('.langbar, .lang-en-content')) return;
+    if(!origAttr.has(el)) origAttr.set(el, {a: el.getAttribute('aria-label'), d: el.getAttribute('data-l')});
+    var o = origAttr.get(el);
+    if(o.a) el.setAttribute('aria-label', toEn && EN_ATTR[o.a] ? EN_ATTR[o.a] : o.a);
+    if(o.d) el.setAttribute('data-l', toEn && EN_ATTR[o.d] ? EN_ATTR[o.d] : o.d);
+  });
+}
+function rebuildFlowTabs(){
+  var tabs = document.getElementById('flow-tabs');
+  tabs.innerHTML = '';
+  FLOWS.forEach(function(f){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = f.name; b.setAttribute('data-flow', f.id);
+    b.setAttribute('aria-pressed', flowState.flow && flowState.flow.id === f.id ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      flowState.flow = (flowState.flow && flowState.flow.id === f.id) ? null : f;
+      flowState.step = 0; applyFlow();
+    });
+    tabs.appendChild(b);
+  });
+}
+function setLang(lang){
+  LANG = lang;
+  var toEn = lang === 'en';
+  try { history.replaceState(null, '', '#' + lang); } catch (e) { /* file:// or sandboxed: hash is optional */ }
+  document.documentElement.lang = toEn ? 'en' : 'ar';
+  document.documentElement.dir = toEn ? 'ltr' : 'rtl';
+  document.title = toEn ? 'D365 Modules Mindmap — Dynamics 365 Modules Map'
+                        : 'D365 Modules Mindmap — خريطة وحدات Dynamics 365';
+  document.querySelectorAll('.langbar label').forEach(function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+  });
+  var radio = document.getElementById(toEn ? 'lang-en' : 'lang-ar');
+  if(radio) radio.checked = true;
+  DATA = toEn ? DATA_EN : DATA_AR;
+  NAMES = toEn ? NAMES_EN : NAMES_AR;
+  EXTRA = toEn ? EXTRA_EN : EXTRA_AR;
+  FLOWS = toEn ? FLOWS_EN : FLOWS_AR;
+  if(flowState.flow){
+    var fid = flowState.flow.id;
+    flowState.flow = FLOWS.filter(function(f){ return f.id === fid; })[0] || null;
+  }
+  translateStatic(toEn);
+  rebuildFlowTabs();
+  if(flowState.flow) applyFlow(); else select(activeId);
+  requestAnimationFrame(drawWires);
+  setTimeout(drawWires, 90);
+}
+document.querySelectorAll('.lang-radio').forEach(function(r){
+  r.addEventListener('change', function(){ if(r.checked) setLang(r.value); });
+});
+/* JS is alive and the toggle is wired: from here the Arabic container is
+   translated in place, so the static English copy must stay hidden.
+   If anything above failed, this class is never added and the CSS-only
+   toggle above keeps working on its own. */
+document.documentElement.classList.add('js');
+window.addEventListener('hashchange', function(){
+  var h = (location.hash || '').replace('#','').toLowerCase();
+  if((h === 'en' || h === 'ar') && h !== LANG) setLang(h);
+});
+
+select('coa');
+drawWires();
+if((location.hash || '').toLowerCase() === '#en') setLang('en');
+</script>
+</body>
+</html>
