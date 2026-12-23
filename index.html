@@ -227,9 +227,17 @@
   footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.86rem}
 
   /* ---------- Brand + ERP intro ---------- */
-  .brand-chip{display:inline-flex;align-items:center;gap:8px;margin-inline-start:8px;background:var(--navy);color:#fff;
-    border-radius:999px;padding:5px 16px;font-size:.86rem;font-weight:700;box-shadow:var(--shadow)}
+  .brand-chip{display:inline-flex;align-items:center;gap:10px;margin-inline-start:8px;background:linear-gradient(135deg,var(--navy),#123a6b);color:#fff;
+    border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:6px 8px 6px 18px;font-size:.9rem;font-weight:700;box-shadow:var(--shadow);
+    text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  html[dir="ltr"] .brand-chip, .lang-en-content .brand-chip{padding:6px 18px 6px 8px}
+  .brand-chip:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 10px 24px rgba(10,35,70,.28)}
+  .brand-chip .mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+    background:var(--gold);color:var(--navy);font-size:1rem;font-weight:800;line-height:1}
+  .brand-chip small{display:block;font-size:.68rem;font-weight:600;color:#cfe0f2;line-height:1.25}
+  .brand-chip .name{line-height:1.25}
   .brand-chip .en{color:var(--gold);font-size:.86rem}
+  .brand-chip em{font-style:normal;font-size:.72rem;font-weight:700;color:var(--navy);background:#fff;border-radius:999px;padding:3px 10px}
   .erp-intro{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:22px 26px;display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start;text-align:right}
   .erp-intro h2{margin:0 0 6px;font-size:1.3rem}
@@ -394,7 +402,7 @@
 
   <header class="hero">
     <span class="kicker"><span class="dot"></span> Microsoft Dynamics 365 · Finance &amp; Operations</span>
-    <span class="brand-chip">إعداد: شادي عامر <span class="en">Shady Amer</span></span>
+    <a class="brand-chip" href="https://www.linkedin.com/in/shady-aamer" target="_blank" rel="noopener me" aria-label="شادي عامر على LinkedIn"><span class="mark" aria-hidden="true">ش</span><span class="name"><small>إعداد وتصميم</small>شادي عامر <span class="en">Shady Amer</span></span><em>LinkedIn ↗</em></a>
     <h1>خريطة وحدات <span class="hl">D365</span>… وازاي شجرة الحسابات بتربطها كلها</h1>
     <p class="sub">كل وحدة بتشتغل في عالمها: مشتريات، مخزون، مبيعات، مشاريع. لكن لحظة ما الحركة يبقى ليها <b>تأثير مالي</b>،
       كل الطرق بتؤدي لمكان واحد: <b>شجرة الحسابات (Chart of Accounts)</b> ودفتر الأستاذ العام (General Ledger).
@@ -764,7 +772,7 @@
       لأنه بيحدد شكل كل قيد وتقرير هيطلع من النظام بعد كده.</p>
   </div>
 
-  <footer><b>شادي عامر | Shady Amer</b> — التسميات والوحدات حسب Microsoft Dynamics 365 Finance &amp; Operations — قد تختلف الحزم والتراخيص حسب إصدار الشركة وطبيعة نشاطها. Dynamics 365 Business Central منتج منفصل للشركات الصغيرة والمتوسطة.</footer>
+  <footer><a href="https://www.linkedin.com/in/shady-aamer" target="_blank" rel="noopener me"><b>شادي عامر | Shady Amer</b></a> — التسميات والوحدات حسب Microsoft Dynamics 365 Finance &amp; Operations — قد تختلف الحزم والتراخيص حسب إصدار الشركة وطبيعة نشاطها. Dynamics 365 Business Central منتج منفصل للشركات الصغيرة والمتوسطة.</footer>
   </div>
   <!-- Static English copy: shown by CSS alone when JavaScript does not run
        (e.g. Google Drive preview). With JavaScript, the container above is
@@ -773,7 +781,7 @@
 
   <header class="hero">
     <span class="kicker"><span class="dot"></span> Microsoft Dynamics 365 · Finance &amp; Operations</span>
-    <span class="brand-chip">By: Shady Amer <span class="en">Shady Amer</span></span>
+    <a class="brand-chip" href="https://www.linkedin.com/in/shady-aamer" target="_blank" rel="noopener me" aria-label="Shady Amer on LinkedIn"><span class="mark" aria-hidden="true">ش</span><span class="name"><small>Created and designed by</small>Shady Amer</span><em>LinkedIn ↗</em></a>
     <h1>The <span class="hl">D365</span> module map… and how the Chart of Accounts connects them all</h1>
     <p class="sub">Each module works in its own world: procurement, inventory, sales, projects. But the moment a transaction has a <b>financial impact</b>, every road leads to one place: <b>the Chart of Accounts</b> and the General Ledger. Tap any module to see its role, its journal entry, and how it connects to the other modules.</p>
     <div class="legend">
@@ -1125,7 +1133,7 @@
     <p><b>In short:</b> Operational modules describe “what happened” in reality, and the Chart of Accounts translates it into “what its financial effect is”. That is why designing the Chart of Accounts, financial dimensions and posting profiles is the most important decision in any D365 project — it determines the shape of every entry and report the system will produce afterwards.</p>
   </div>
 
-  <footer><b>شادي عامر | Shady Amer</b> — Names and modules per Microsoft Dynamics 365 Finance &amp; Operations — packages and licensing may differ by company edition and industry. Dynamics 365 Business Central is a separate product for small and mid-sized companies.</footer>
+  <footer><a href="https://www.linkedin.com/in/shady-aamer" target="_blank" rel="noopener me"><b>شادي عامر | Shady Amer</b></a> — Names and modules per Microsoft Dynamics 365 Finance &amp; Operations — packages and licensing may differ by company edition and industry. Dynamics 365 Business Central is a separate product for small and mid-sized companies.</footer>
   </div>
 </div>
 
